@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
 import { allocateCents } from "../src/lib/allocate.ts"
-import { iconKeyForName, itemMarks } from "../src/lib/itemIcon.ts"
+import { emojiForName, iconKeyForName, itemMarks } from "../src/lib/itemIcon.ts"
 import { parseReceipt, receiptCharges } from "../src/lib/parseReceipt.ts"
 import { SAMPLE_RECEIPT_TEXT } from "../src/lib/sample.ts"
 import { settleBill } from "../src/lib/settle.ts"
@@ -118,6 +118,13 @@ describe("itemMarks", () => {
     ]
     assert.equal(iconKeyForName("Fries"), "fries")
     assert.equal(iconKeyForName("Slice of pie"), "dessert")
+    assert.equal(emojiForName("Iced tea"), "🧋")
+    assert.equal(emojiForName("Hot tea"), "🍵")
+    assert.equal(emojiForName("Tea"), "🍵")
+    assert.equal(emojiForName("Coke"), "🥤")
+    assert.equal(emojiForName("Mango smoothie"), "🍹")
+    assert.equal(emojiForName("Side of slaw"), emojiForName("Side of slaw"))
+    assert.notEqual(emojiForName("Side of slaw"), "🧋")
     const marks = itemMarks(items)
     assert.equal(marks[0].emoji, "🍟")
     assert.equal(marks[1].emoji, "🍟")

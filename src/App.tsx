@@ -1,4 +1,4 @@
-import { Columns3, List, RotateCcw } from "lucide-react"
+import { Columns3, List, Plus, RotateCcw } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 import { BillProvider, useBillState } from "@/bill-context"
@@ -57,7 +57,7 @@ function SplitReceiptApp() {
   const steps: GuideStep[] = [
     {
       title: "Add the receipt",
-      detail: "Start with a photo, pasted text, or one line you type. Nothing else is on screen until the lines are in.",
+      detail: "Take a photo or upload one. Paste the check only if the photo cannot be read.",
       summary: `${itemCount} ${itemCount === 1 ? "line" : "lines"} on this check.`,
       body: <CaptureBar />,
     },
@@ -86,12 +86,13 @@ function SplitReceiptApp() {
       title: "Assign each line",
       detail:
         state.view === "list"
-          ? "Tap the people who share a line. Everyone splits it across the whole table. Copy a line when two orders of the same food go to different people. Totals above the lines include each person's tax and tip."
-          : "Drag a line onto a person, or split it evenly. Each column shows that person's total, with tax and tip included.",
+          ? "Tap the people who share a line. Add a line here if the receipt missed one. The emoji follows the name: iced tea, hot tea, soda, and a smoothie each look different."
+          : "Hold a card, then drag it onto a person. A quick tap still changes the name, price, or who shares it.",
       summary: `${assignedCount} of ${itemCount} ${itemCount === 1 ? "line" : "lines"} assigned.`,
       body: (
         <div className="flex flex-col gap-4">
-          <div className="flex w-full rounded-full bg-white/80 p-1 shadow-[0_10px_30px_-18px_rgba(40,24,12,0.8)] ring-1 ring-black/5 sm:w-auto" role="tablist" aria-label="Receipt views">
+          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full rounded-full bg-white/80 p-1 shadow-[0_10px_30px_-18px_rgba(40,24,12,0.8)] ring-1 ring-black/5 sm:w-auto sm:flex-1" role="tablist" aria-label="Receipt views">
             {VIEWS.map((entry) => {
               const Icon = entry.icon
               const selected = state.view === entry.id
@@ -111,6 +112,11 @@ function SplitReceiptApp() {
                 </Button>
               )
             })}
+          </div>
+          <Button type="button" size="sm" variant="outline" onClick={() => state.addItem()}>
+            <Plus />
+            Add a line
+          </Button>
           </div>
           {state.view === "board" && <BoardView />}
           {state.view === "list" && <ListView />}

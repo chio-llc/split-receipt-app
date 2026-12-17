@@ -51,16 +51,21 @@ export function PeopleBar() {
 export function PersonChips({
   assignees,
   onToggle,
+  onSplitEvenly,
 }: {
   assignees: string[]
   onToggle: (personId: string) => void
+  onSplitEvenly?: () => void
 }) {
   const { bill } = useBillState()
 
   if (bill.people.length === 0) return null
 
+  const everyone =
+    bill.people.length > 1 && bill.people.every((person) => assignees.includes(person.id))
+
   return (
-    <div className="flex flex-wrap gap-1">
+    <div className="flex flex-wrap items-center gap-1.5">
       {bill.people.map((person) => {
         const selected = assignees.includes(person.id)
         return (
@@ -68,11 +73,11 @@ export function PersonChips({
             key={person.id}
             type="button"
             aria-pressed={selected}
-            className="min-h-11 rounded-full border px-3 py-2 text-sm font-medium"
+            className="inline-flex h-8 items-center rounded-full border px-2.5 text-xs font-medium"
             style={
               selected
                 ? { background: person.color, borderColor: person.color, color: "#fff" }
-                : { borderColor: person.color, color: person.color, background: "transparent" }
+                : { borderColor: person.color, color: person.color, background: "#fff" }
             }
             onClick={() => onToggle(person.id)}
           >
@@ -80,6 +85,15 @@ export function PersonChips({
           </button>
         )
       })}
+      {onSplitEvenly && bill.people.length > 1 && !everyone && (
+        <button
+          type="button"
+          className="h-8 px-1 text-xs text-muted-foreground underline decoration-dotted underline-offset-4"
+          onClick={onSplitEvenly}
+        >
+          Split evenly
+        </button>
+      )}
     </div>
   )
 }

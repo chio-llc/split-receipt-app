@@ -1,37 +1,13 @@
-import { CopyPlus, Trash2, Users } from "lucide-react"
-import { useState } from "react"
+import { CopyPlus, Trash2 } from "lucide-react"
 
 import { useBillState } from "@/bill-context"
 import { ItemMark } from "@/components/ItemMark"
+import { MoneyField } from "@/components/MoneyField"
 import { PersonChips } from "@/components/PeopleBar"
 import { TotalsPanel } from "@/components/TotalsPanel"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { formatMoney, parseMoneyInput } from "@/lib/money"
-
-function PriceField({ cents, onChange, label }: { cents: number; onChange: (cents: number) => void; label: string }) {
-  const [text, setText] = useState(() => (cents / 100).toFixed(2))
-  const [focused, setFocused] = useState(false)
-
-  return (
-    <Input
-      aria-label={label}
-      inputMode="decimal"
-      className="w-28 shrink-0 tabular-nums"
-      value={focused ? text : (cents / 100).toFixed(2)}
-      onFocus={() => {
-        setFocused(true)
-        setText((cents / 100).toFixed(2))
-      }}
-      onBlur={() => setFocused(false)}
-      onChange={(event) => {
-        setText(event.target.value)
-        const parsed = parseMoneyInput(event.target.value)
-        if (parsed != null) onChange(parsed)
-      }}
-    />
-  )
-}
+import { formatMoney } from "@/lib/money"
 
 export function ListView() {
   const { bill, updateItem, removeItem, toggleAssignee, splitEvenly, duplicateItem } = useBillState()
@@ -64,14 +40,23 @@ export function ListView() {
                 value={item.name}
                 onChange={(event) => updateItem(item.id, { name: event.target.value })}
               />
-              <PriceField
+              <MoneyField
                 cents={item.priceCents}
                 label={`Price for ${item.name}`}
                 onChange={(priceCents) => updateItem(item.id, { priceCents })}
               />
               <Button
                 type="button"
-                size="icon"
+                size="icon-sm"
+                variant="ghost"
+                aria-label={`Copy ${item.name}`}
+                onClick={() => duplicateItem(item.id)}
+              >
+                <CopyPlus />
+              </Button>
+              <Button
+                type="button"
+                size="icon-sm"
                 variant="ghost"
                 aria-label={`Remove ${item.name}`}
                 onClick={() => removeItem(item.id)}
@@ -79,23 +64,11 @@ export function ListView() {
                 <Trash2 />
               </Button>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <PersonChips assignees={item.assignees} onToggle={(personId) => toggleAssignee(item.id, personId)} />
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={bill.people.length < 2}
-                onClick={() => splitEvenly(item.id)}
-              >
-                <Users />
-                Everyone
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => duplicateItem(item.id)}>
-                <CopyPlus />
-                Copy line
-              </Button>
-            </div>
+            <PersonChips
+              assignees={item.assignees}
+              onToggle={(personId) => toggleAssignee(item.id, personId)}
+              onSplitEvenly={() => splitEvenly(item.id)}
+            />
             <p className="text-xs text-muted-foreground">
               {unassigned
                 ? "Tap the people who share this line. They split the price evenly."

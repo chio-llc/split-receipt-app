@@ -138,7 +138,6 @@ export function BillProvider({ children }: { children: ReactNode }) {
             { id: createId(), name: "New item", priceCents: 0, assignees: [] },
           ],
         }))
-        setView("list")
       },
       duplicateItem: (itemId) => {
         setBill((current) => {

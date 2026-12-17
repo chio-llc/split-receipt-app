@@ -1,7 +1,8 @@
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   pointerWithin,
   useDraggable,
   useDroppable,
@@ -9,14 +10,16 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core"
-import { CopyPlus, GripVertical, Users } from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { CopyPlus } from "lucide-react"
+import { useState, type PointerEvent, type ReactNode } from "react"
 
 import { useBillState } from "@/bill-context"
 import { ItemMark } from "@/components/ItemMark"
+import { MoneyField } from "@/components/MoneyField"
 import { PersonChips } from "@/components/PeopleBar"
 import { TotalsPanel } from "@/components/TotalsPanel"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { formatMoney } from "@/lib/money"
 import { lineShareCents } from "@/lib/settle"
 import { cn } from "@/lib/utils"
@@ -24,6 +27,10 @@ import type { ReceiptItem } from "@/types"
 
 function columnFromDrop(id: string): string {
   return id.includes("::") ? id.split("::")[1] : id
+}
+
+function keepControl(event: PointerEvent) {
+  event.stopPropagation()
 }
 
 function DragCard({
@@ -35,54 +42,60 @@ function DragCard({
   columnId: string
   portionCents: number | null
 }) {
-  const { assignExclusive, splitEvenly, toggleAssignee, duplicateItem, bill } = useBillState()
+  const { splitEvenly, toggleAssignee, duplicateItem, updateItem, bill } = useBillState()
   const dragId = `${item.id}::${columnId}`
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: dragId })
+  const { listeners, setNodeRef, isDragging } = useDraggable({ id: dragId })
   const shared = item.assignees.length > 1
 
   return (
     <article
       ref={setNodeRef}
-      className={cn("rounded-xl border bg-background p-2", isDragging && "opacity-40")}
+      className={cn(
+        "cursor-grab rounded-xl border bg-background p-2 active:cursor-grabbing",
+        isDragging && "opacity-40",
+      )}
+      aria-label={`Hold to drag ${item.name}`}
+      {...listeners}
     >
-      <div className="flex items-start gap-1">
-        <button
-          type="button"
-          className="mt-0.5 flex size-11 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground active:cursor-grabbing"
-          aria-label={`Drag ${item.name}`}
-          {...listeners}
-          {...attributes}
-        >
-          <GripVertical />
-        </button>
+      <div className="flex items-start gap-2">
         <ItemMark item={item} items={bill.items} size="sm" />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="truncate text-sm font-medium">{item.name}</p>
-            <p className="shrink-0 text-sm tabular-nums">{formatMoney(portionCents ?? item.priceCents)}</p>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <Input
+            aria-label={`Item name, currently ${item.name}`}
+            value={item.name}
+            onPointerDown={keepControl}
+            onChange={(event) => updateItem(item.id, { name: event.target.value })}
+          />
+          <div className="flex items-center justify-between gap-2">
+            <MoneyField
+              cents={item.priceCents}
+              label={`Price for ${item.name}`}
+              className="w-24"
+              onPointerDown={keepControl}
+              onChange={(priceCents) => updateItem(item.id, { priceCents })}
+            />
+            <p className="min-w-0 flex-1 text-right text-xs text-muted-foreground tabular-nums">
+              {shared ? `${formatMoney(portionCents ?? 0)} each` : formatMoney(item.priceCents)}
+            </p>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              aria-label={`Copy ${item.name}`}
+              onPointerDown={keepControl}
+              onClick={() => duplicateItem(item.id)}
+            >
+              <CopyPlus />
+            </Button>
           </div>
-          {shared && (
-            <p className="text-xs text-muted-foreground">Split {item.assignees.length} ways</p>
-          )}
         </div>
       </div>
-      <div className="mt-2 flex flex-col gap-2">
-        <PersonChips assignees={item.assignees} onToggle={(personId) => toggleAssignee(item.id, personId)} />
-        <div className="flex flex-wrap gap-1">
-          <Button type="button" size="sm" variant="outline" onClick={() => splitEvenly(item.id)} disabled={bill.people.length < 2}>
-            <Users />
-            Everyone
-          </Button>
-          <Button type="button" size="sm" variant="outline" onClick={() => duplicateItem(item.id)}>
-            <CopyPlus />
-            Copy
-          </Button>
-          {columnId !== "pool" && (
-            <Button type="button" size="xs" variant="ghost" onClick={() => assignExclusive(item.id, null)}>
-              Unassign
-            </Button>
-          )}
-        </div>
+      <div className="mt-2" onPointerDown={keepControl}>
+        <PersonChips
+          assignees={item.assignees}
+          onToggle={(personId) => toggleAssignee(item.id, personId)}
+          onSplitEvenly={() => splitEvenly(item.id)}
+        />
       </div>
     </article>
   )
@@ -138,12 +151,15 @@ function CardPreview({ item }: { item: ReceiptItem }) {
 export function BoardView() {
   const { bill, settlement, assignExclusive } = useBillState()
   const [activeDragId, setActiveDragId] = useState<string | null>(null)
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }))
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
+  )
 
   if (bill.items.length === 0) {
     return (
       <p className="rounded-2xl border border-dashed bg-card px-4 py-8 text-center text-sm text-muted-foreground">
-        No lines yet. Add a receipt, then drag each item onto a person.
+        No lines yet. Add a receipt, then hold a card and drag it onto a person.
       </p>
     )
   }
@@ -170,7 +186,9 @@ export function BoardView() {
       onDragEnd={onDragEnd}
       onDragCancel={() => setActiveDragId(null)}
     >
-      <p className="text-xs text-muted-foreground sm:hidden">Swipe sideways. Each person has a column.</p>
+      <p className="text-xs text-muted-foreground">
+        Hold a card, then drag it. A quick tap still edits the name, price, or people. Swipe sideways for more people.
+      </p>
       <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
         <Column
           id="pool"
