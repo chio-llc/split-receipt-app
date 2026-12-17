@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
 import { allocateCents } from "../src/lib/allocate.ts"
-import { emojiForName, iconKeyForName, itemMarks } from "../src/lib/itemIcon.ts"
+import { emojiForContext, emojiForName, iconKeyForName, itemMarks } from "../src/lib/itemIcon.ts"
 import { parseReceipt, receiptCharges } from "../src/lib/parseReceipt.ts"
 import { SAMPLE_RECEIPT_TEXT } from "../src/lib/sample.ts"
 import { settleBill } from "../src/lib/settle.ts"
@@ -68,6 +68,29 @@ Total 18.50
       tipAmountCents: 0,
       tipPercent: 0,
     })
+  })
+
+  it("expands short names from the restaurant and the other lines", () => {
+    const coffee = parseReceipt(`Joe's Coffee
+Lat 4.50
+Drip 2.75
+`)
+    assert.equal(coffee.place, "Joe's Coffee")
+    assert.deepEqual(
+      coffee.items.map((item) => item.name),
+      ["Latte", "Coffee"],
+    )
+
+    const counter = parseReceipt(`Burger Barn
+Lg Fry 3.50
+Chk Sand 8.00
+`)
+    assert.deepEqual(
+      counter.items.map((item) => item.name),
+      ["Large Fries", "Chicken Sandwich"],
+    )
+    assert.equal(emojiForContext("Combo", "Burger Barn", ["Combo", "Fries"]), "🍔")
+    assert.equal(emojiForContext("King night", "Harbor Inn", ["King night"]), "🛏️")
   })
 })
 

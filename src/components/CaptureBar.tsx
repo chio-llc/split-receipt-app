@@ -68,7 +68,7 @@ export function CaptureBar() {
         </Button>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        Skip this if you are typing the lines yourself.
+        The photo stays on this phone. The restaurant name and the other lines expand short names and pick the icon.
       </p>
       {message && <p className="mt-2 text-sm text-muted-foreground">{message}</p>}
     </section>

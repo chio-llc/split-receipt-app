@@ -27,6 +27,7 @@ export type Bill = {
   tipAmountCents: number
   tipPercent: number
   tipBase: TipBase
+  place?: string | null
 }
 
 export type ViewMode = "list" | "board"
@@ -37,4 +38,5 @@ export type ParsedReceipt = {
   tipCents: number | null
   subtotalCents: number | null
   totalCents: number | null
+  place: string | null
 }

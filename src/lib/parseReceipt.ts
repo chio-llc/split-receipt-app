@@ -1,3 +1,4 @@
+import { expandItemName, venueFor } from "@/lib/inferReceipt"
 import type { ParsedReceipt } from "@/types"
 
 const MONEY =
@@ -63,16 +64,27 @@ function classify(name: string): LineKind {
   return "item"
 }
 
+function headerPlace(lines: string[]): string | null {
+  for (const line of lines) {
+    if (moneyHits(line).length > 0) break
+    const name = cleanName(line)
+    if (!name || name.length > 48 || /^\d+$/.test(name)) continue
+    if (classify(name) !== "item") continue
+    return name
+  }
+  return null
+}
+
 export function parseReceipt(text: string): ParsedReceipt {
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+  const place = headerPlace(lines)
   const items: ParsedReceipt["items"] = []
   let taxCents: number | null = null
   let tipCents: number | null = null
   let subtotalCents: number | null = null
   let totalCents: number | null = null
 
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim()
-    if (!line) continue
+  for (const line of lines) {
     const hits = moneyHits(line)
     if (hits.length === 0) continue
     const hit = hits[hits.length - 1]
@@ -101,6 +113,9 @@ export function parseReceipt(text: string): ParsedReceipt {
     }
   }
 
+  const venue = venueFor(place, items.map((item) => item.name))
+  for (const item of items) item.name = expandItemName(item.name, venue)
+
   if (taxCents == null && subtotalCents != null && totalCents != null) {
     const implied = totalCents - subtotalCents - (tipCents ?? 0)
     if (implied > 0 && implied <= Math.round(subtotalCents * 0.3)) {
@@ -108,7 +123,7 @@ export function parseReceipt(text: string): ParsedReceipt {
     }
   }
 
-  return { items, taxCents, tipCents, subtotalCents, totalCents }
+  return { items, taxCents, tipCents, subtotalCents, totalCents, place }
 }
 
 export function receiptCharges(parsed: ParsedReceipt) {

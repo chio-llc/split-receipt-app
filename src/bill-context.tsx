@@ -60,6 +60,7 @@ function commitParsed(parsed: ParsedReceipt, current: Bill): Bill {
       assignees: [],
     })),
     ...receiptCharges(parsed),
+    place: parsed.place,
   }
 }
 
@@ -105,7 +106,8 @@ export function BillProvider({ children }: { children: ReactNode }) {
       parsed.taxCents != null ? `Tax ${formatMoney(parsed.taxCents)}.` : "Tax left at $0.00."
     const tipNote =
       parsed.tipCents != null ? `Tip ${formatMoney(parsed.tipCents)}.` : "Tip left at $0.00."
-    setMessage(`Found ${parsed.items.length} items. ${taxNote} ${tipNote}`)
+    const placeNote = parsed.place ? `${parsed.place}. ` : ""
+    setMessage(`${placeNote}Found ${parsed.items.length} items. ${taxNote} ${tipNote}`)
   }
 
   const value = useMemo<BillContextValue>(

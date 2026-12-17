@@ -1,3 +1,4 @@
+import { contextEmoji, venueFor } from "@/lib/inferReceipt"
 import type { ReceiptItem } from "@/types"
 
 const MARKER_COLORS = [
@@ -77,6 +78,8 @@ const RULES: { key: string; emoji: string; test: RegExp }[] = [
   { key: "dessert", emoji: "🍰", test: /\b(cake|pie|dessert|cheesecake|pastry)\b/ },
   { key: "breakfast", emoji: "🍳", test: /\b(egg|eggs|omelette|omelet|pancake|pancakes|waffle|waffles|croissant)\b/ },
   { key: "popcorn", emoji: "🍿", test: /\bpopcorn\b/ },
+  { key: "hotel", emoji: "🛏️", test: /\b(hotel|motel|suite|lodging|hotel room)\b/ },
+  { key: "ticket", emoji: "🎟️", test: /\b(ticket|tickets|admission|day pass)\b/ },
 ]
 
 const FALLBACK_EMOJIS = ["🍽️", "🥡", "🧂", "🧀", "🥟", "🍱", "🧆", "🥙", "🍠", "🧄", "🌶️", "🥑", "🍄", "🌽", "🍅", "🥒", "🥕", "🫐", "🍓", "🍑", "🥐", "🥨", "🧇", "🍯", "🥚"]
@@ -119,9 +122,19 @@ export const ICON_CHOICES = [
   ...new Set([...ICON_GROUPS.flatMap((group) => group.emojis), ...RULES.map((rule) => rule.emoji), ...FALLBACK_EMOJIS]),
 ]
 
-export function iconForItem(item: Pick<ReceiptItem, "name" | "emoji">): { key: string; emoji: string } {
+export function iconForItem(
+  item: Pick<ReceiptItem, "name" | "emoji">,
+  context?: { names: string[]; place?: string | null },
+): { key: string; emoji: string } {
   if (item.emoji) return { key: `pick:${item.emoji}`, emoji: item.emoji }
-  return iconForName(item.name)
+  const named = iconForName(item.name)
+  if (!named.key.startsWith("other:") || !context) return named
+  const venue = venueFor(context.place ?? null, context.names)
+  return contextEmoji(item.name, venue) ?? named
+}
+
+export function emojiForContext(name: string, place: string | null, names: string[]): string {
+  return iconForItem({ name, emoji: null }, { names, place }).emoji
 }
 
 export function iconForName(name: string): { key: string; emoji: string } {
@@ -140,15 +153,16 @@ export function emojiForName(name: string): string {
   return iconForName(name).emoji
 }
 
-export function itemMarks(items: ReceiptItem[]) {
+export function itemMarks(items: ReceiptItem[], place?: string | null) {
+  const context = { names: items.map((item) => item.name), place }
   const counts = new Map<string, number>()
   for (const item of items) {
-    const key = iconForItem(item).key
+    const key = iconForItem(item, context).key
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
   const seen = new Map<string, number>()
   return items.map((item) => {
-    const icon = iconForItem(item)
+    const icon = iconForItem(item, context)
     const index = seen.get(icon.key) ?? 0
     seen.set(icon.key, index + 1)
     const twins = (counts.get(icon.key) ?? 0) > 1
