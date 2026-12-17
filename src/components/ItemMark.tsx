@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { ICON_CHOICES, SHAPE_CHOICES, emojiForName, itemMarks } from "@/lib/itemIcon"
+import { ICON_GROUPS, SHAPE_CHOICES, emojiForName, itemMarks } from "@/lib/itemIcon"
 import type { ReceiptItem } from "@/types"
 
 const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif'
@@ -65,22 +65,29 @@ export function ItemMark({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Icon for {item.name || "this line"}</DialogTitle>
-            <DialogDescription>The name picks an icon. Tap another one if it guessed wrong.</DialogDescription>
+            <DialogDescription>Drinks come first, then meals, sweets, and sides.</DialogDescription>
           </DialogHeader>
-          <div className="grid max-h-[50vh] grid-cols-6 gap-2 overflow-y-auto" style={{ fontFamily: EMOJI_FONT }}>
-            {ICON_CHOICES.map((choice) => (
-              <button
-                key={choice}
-                type="button"
-                className="flex h-12 items-center justify-center rounded-xl bg-[#fff7ed] text-2xl ring-1 ring-black/10"
-                aria-label={`Use ${choice}`}
-                onClick={() => {
-                  updateItem(item.id, { emoji: choice })
-                  setOpen(false)
-                }}
-              >
-                {choice}
-              </button>
+          <div className="flex max-h-[50vh] flex-col gap-3 overflow-y-auto" style={{ fontFamily: EMOJI_FONT }}>
+            {ICON_GROUPS.map((group) => (
+              <section key={group.label}>
+                <h3 className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">{group.label}</h3>
+                <div className="grid grid-cols-6 gap-2">
+                  {group.emojis.map((choice) => (
+                    <button
+                      key={choice}
+                      type="button"
+                      className="flex h-12 items-center justify-center rounded-xl bg-[#fff7ed] text-2xl ring-1 ring-black/10"
+                      aria-label={`Use ${choice}`}
+                      onClick={() => {
+                        updateItem(item.id, { emoji: choice })
+                        setOpen(false)
+                      }}
+                    >
+                      {choice}
+                    </button>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
           <button

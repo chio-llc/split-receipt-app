@@ -96,7 +96,28 @@ function hashName(name: string): number {
   return hash >>> 0
 }
 
-export const ICON_CHOICES = [...new Set([...RULES.map((rule) => rule.emoji), ...FALLBACK_EMOJIS])]
+export const ICON_GROUPS: { label: string; emojis: string[] }[] = [
+  {
+    label: "Drinks",
+    emojis: ["☕", "🧊", "🍵", "🧋", "🥤", "🍹", "🧃", "🍋", "💧", "🥛", "🍺", "🍷", "🍸", "🍫"],
+  },
+  {
+    label: "Meals",
+    emojis: ["🍔", "🍟", "🌭", "🍕", "🌮", "🌯", "🥪", "🍗", "🥩", "🥓", "🐟", "🦐", "🍣", "🍜", "🍝", "🍚", "🍛", "🍲", "🥗", "🍳", "🍿"],
+  },
+  {
+    label: "Sweets",
+    emojis: ["🍰", "🍨", "🍪", "🍩", "🥐", "🧇", "🍯"],
+  },
+  {
+    label: "Sides",
+    emojis: ["🥖", "🧀", "🥨", "🥟", "🍱", "🧆", "🥙", "🥡", "🍽️", "🧂", "🥚", "🍠", "🧄", "🌶️", "🥑", "🍄", "🌽", "🍅", "🥒", "🥕", "🫐", "🍓", "🍑"],
+  },
+]
+
+export const ICON_CHOICES = [
+  ...new Set([...ICON_GROUPS.flatMap((group) => group.emojis), ...RULES.map((rule) => rule.emoji), ...FALLBACK_EMOJIS]),
+]
 
 export function iconForItem(item: Pick<ReceiptItem, "name" | "emoji">): { key: string; emoji: string } {
   if (item.emoji) return { key: `pick:${item.emoji}`, emoji: item.emoji }
