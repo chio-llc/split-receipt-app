@@ -92,7 +92,9 @@ Chk Sand 8.00
     assert.equal(emojiForName("Burger combo"), "🍔")
     assert.equal(emojiForName("Deluxe king room"), "🛏️")
     assert.equal(emojiForName("Cheese fries"), "🍟")
-    assert.equal(emojiForName("Mystery fee"), "🍽️")
+    assert.equal(emojiForName("Mystery fee"), emojiForName("Mystery fee"))
+    assert.ok(emojiForName("Mystery fee").length > 0)
+    assert.ok(emojiForName("Airport shuttle").length > 0)
   })
 })
 

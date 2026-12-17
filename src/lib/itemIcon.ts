@@ -259,6 +259,15 @@ function normalize(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()
 }
 
+function hashName(name: string): number {
+  let hash = 2166136261
+  for (let index = 0; index < name.length; index += 1) {
+    hash ^= name.charCodeAt(index)
+    hash = Math.imul(hash, 16777619)
+  }
+  return hash >>> 0
+}
+
 export const ICON_GROUPS: { label: string; emojis: string[] }[] = [
   {
     label: "Meals",
@@ -295,7 +304,8 @@ export function iconForName(name: string): { key: string; emoji: string } {
   const normalized = normalize(name)
   const match = PHRASE_MATCHES.find((entry) => new RegExp(`\\b${entry.phrase}\\b`).test(normalized))
   if (match) return { key: match.key, emoji: match.emoji }
-  return { key: "plate", emoji: "🍽️" }
+  const emoji = ICON_CHOICES[hashName(normalized || "item") % ICON_CHOICES.length]
+  return { key: `other:${emoji}`, emoji }
 }
 
 export function iconKeyForName(name: string): ItemIconKey {

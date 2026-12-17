@@ -26,7 +26,8 @@ export function ItemMark({
   const [open, setOpen] = useState(false)
   const [shapeOpen, setShapeOpen] = useState(false)
   const mark = itemMarks(items).find((entry) => entry.id === item.id)
-  const emoji = mark?.emoji ?? emojiForName(item.name)
+  const suggestion = emojiForName(item.name)
+  const emoji = mark?.emoji ?? suggestion
   const label = mark?.colorName
     ? `Change icon for ${item.name || "item"}, ${mark.colorName} dot`
     : `Change icon for ${item.name || "item"}`
@@ -65,9 +66,23 @@ export function ItemMark({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Icon for {item.name || "this line"}</DialogTitle>
-            <DialogDescription>Meals come first, then sides, sweets, and drinks.</DialogDescription>
+            <DialogDescription>The suggestion comes from this line’s title. Meals, sides, sweets, and drinks are below it.</DialogDescription>
           </DialogHeader>
           <div className="flex max-h-[50vh] flex-col gap-3 overflow-y-auto" style={{ fontFamily: EMOJI_FONT }}>
+            <section>
+              <h3 className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">Suggested</h3>
+              <button
+                type="button"
+                className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#fff7ed] text-2xl ring-2 ring-[#241c18]"
+                aria-label={`Use suggested ${suggestion}`}
+                onClick={() => {
+                  updateItem(item.id, { emoji: null })
+                  setOpen(false)
+                }}
+              >
+                {suggestion}
+              </button>
+            </section>
             {ICON_GROUPS.map((group) => (
               <section key={group.label}>
                 <h3 className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">{group.label}</h3>
@@ -98,7 +113,7 @@ export function ItemMark({
               setOpen(false)
             }}
           >
-            Match the name again
+            Use the suggestion
           </button>
         </DialogContent>
       </Dialog>
