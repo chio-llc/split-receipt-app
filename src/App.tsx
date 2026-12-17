@@ -92,7 +92,7 @@ function SplitReceiptApp() {
       title: "Assign each line",
       detail:
         state.view === "list"
-          ? "Tap the people who share a line. Everyone splits it across the whole table. Copy a line when two orders of the same food go to different people. Matching foods use different colors."
+          ? "Tap the people who share a line. Everyone splits it across the whole table. Copy a line when two orders of the same food go to different people. A second fries keeps the fries emoji and adds a colored dot so the groups stay separate."
           : state.view === "board"
             ? "Drag a line onto a person, or split it evenly."
             : "This is what each person pays. Copy it into a text.",
