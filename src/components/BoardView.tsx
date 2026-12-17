@@ -10,7 +10,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core"
-import { CopyPlus } from "lucide-react"
+import { ChevronDown, ChevronUp, CopyPlus } from "lucide-react"
 import { useState, type PointerEvent, type ReactNode } from "react"
 
 import { useBillState } from "@/bill-context"
@@ -42,10 +42,16 @@ function DragCard({
   columnId: string
   portionCents: number | null
 }) {
-  const { splitEvenly, toggleAssignee, duplicateItem, updateItem, bill } = useBillState()
+  const { splitEvenly, toggleAssignee, duplicateItem, moveItem, updateItem, bill } = useBillState()
   const dragId = `${item.id}::${columnId}`
   const { listeners, setNodeRef, isDragging } = useDraggable({ id: dragId })
   const shared = item.assignees.length > 1
+  const columnItems =
+    columnId === "pool"
+      ? bill.items.filter((entry) => entry.assignees.length === 0)
+      : bill.items.filter((entry) => entry.assignees.includes(columnId))
+  const columnIndex = columnItems.findIndex((entry) => entry.id === item.id)
+  const columnIds = columnItems.map((entry) => entry.id)
 
   return (
     <article
@@ -77,6 +83,28 @@ function DragCard({
             <p className="min-w-0 flex-1 text-right text-xs text-muted-foreground tabular-nums">
               {shared ? `${formatMoney(portionCents ?? 0)} each` : formatMoney(item.priceCents)}
             </p>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              aria-label={`Move ${item.name} up`}
+              disabled={columnIndex <= 0}
+              onPointerDown={keepControl}
+              onClick={() => moveItem(item.id, -1, columnIds)}
+            >
+              <ChevronUp />
+            </Button>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              aria-label={`Move ${item.name} down`}
+              disabled={columnIndex < 0 || columnIndex >= columnItems.length - 1}
+              onPointerDown={keepControl}
+              onClick={() => moveItem(item.id, 1, columnIds)}
+            >
+              <ChevronDown />
+            </Button>
             <Button
               type="button"
               size="icon-xs"

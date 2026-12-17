@@ -27,6 +27,7 @@ type BillContextValue = {
   removeItem: (itemId: string) => void
   addItem: (draft?: { name?: string; priceCents?: number }) => void
   duplicateItem: (itemId: string) => void
+  moveItem: (itemId: string, direction: -1 | 1, amongIds: string[]) => void
   toggleAssignee: (itemId: string, personId: string) => void
   assignExclusive: (itemId: string, personId: string | null) => void
   splitEvenly: (itemId: string) => void
@@ -157,6 +158,21 @@ export function BillProvider({ children }: { children: ReactNode }) {
           }
           const items = [...current.items]
           items.splice(index + 1, 0, copy)
+          return { ...current, items }
+        })
+      },
+      moveItem: (itemId, direction, amongIds) => {
+        setBill((current) => {
+          const visible = amongIds.filter((id) => current.items.some((item) => item.id === id))
+          const position = visible.indexOf(itemId)
+          const target = position + direction
+          if (position < 0 || target < 0 || target >= visible.length) return current
+          const items = [...current.items]
+          const from = items.findIndex((item) => item.id === itemId)
+          const to = items.findIndex((item) => item.id === visible[target])
+          if (from < 0 || to < 0) return current
+          const [moved] = items.splice(from, 1)
+          items.splice(to, 0, moved)
           return { ...current, items }
         })
       },

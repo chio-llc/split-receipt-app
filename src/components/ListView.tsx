@@ -1,4 +1,4 @@
-import { CopyPlus, Trash2 } from "lucide-react"
+import { ChevronDown, ChevronUp, CopyPlus, Trash2 } from "lucide-react"
 
 import { useBillState } from "@/bill-context"
 import { ItemMark } from "@/components/ItemMark"
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { formatMoney } from "@/lib/money"
 
 export function ListView() {
-  const { bill, updateItem, removeItem, toggleAssignee, splitEvenly, duplicateItem } = useBillState()
+  const { bill, updateItem, removeItem, toggleAssignee, splitEvenly, duplicateItem, moveItem } = useBillState()
 
   if (bill.items.length === 0) {
     return (
@@ -24,7 +24,7 @@ export function ListView() {
     <div className="flex flex-col gap-4">
     <TotalsPanel />
     <ul className="flex flex-col gap-2">
-      {bill.items.map((item) => {
+      {bill.items.map((item, index) => {
         const unassigned = item.assignees.length === 0
         return (
           <li
@@ -45,6 +45,26 @@ export function ListView() {
                 label={`Price for ${item.name}`}
                 onChange={(priceCents) => updateItem(item.id, { priceCents })}
               />
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                aria-label={`Move ${item.name} up`}
+                disabled={index === 0}
+                onClick={() => moveItem(item.id, -1, bill.items.map((entry) => entry.id))}
+              >
+                <ChevronUp />
+              </Button>
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                aria-label={`Move ${item.name} down`}
+                disabled={index === bill.items.length - 1}
+                onClick={() => moveItem(item.id, 1, bill.items.map((entry) => entry.id))}
+              >
+                <ChevronDown />
+              </Button>
               <Button
                 type="button"
                 size="icon-sm"

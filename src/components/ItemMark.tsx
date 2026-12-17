@@ -65,7 +65,7 @@ export function ItemMark({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Icon for {item.name || "this line"}</DialogTitle>
-            <DialogDescription>Drinks come first, then meals, sweets, and sides.</DialogDescription>
+            <DialogDescription>Meals come first, then sides, sweets, and drinks.</DialogDescription>
           </DialogHeader>
           <div className="flex max-h-[50vh] flex-col gap-3 overflow-y-auto" style={{ fontFamily: EMOJI_FONT }}>
             {ICON_GROUPS.map((group) => (
