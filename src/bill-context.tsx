@@ -23,6 +23,7 @@ type BillContextValue = {
   updateItem: (itemId: string, patch: { name?: string; priceCents?: number }) => void
   removeItem: (itemId: string) => void
   addItem: () => void
+  duplicateItem: (itemId: string) => void
   toggleAssignee: (itemId: string, personId: string) => void
   assignExclusive: (itemId: string, personId: string | null) => void
   splitEvenly: (itemId: string) => void
@@ -138,6 +139,17 @@ export function BillProvider({ children }: { children: ReactNode }) {
           ],
         }))
         setView("list")
+      },
+      duplicateItem: (itemId) => {
+        setBill((current) => {
+          const index = current.items.findIndex((item) => item.id === itemId)
+          if (index < 0) return current
+          const source = current.items[index]
+          const copy = { id: createId(), name: source.name, priceCents: source.priceCents, assignees: [] }
+          const items = [...current.items]
+          items.splice(index + 1, 0, copy)
+          return { ...current, items }
+        })
       },
       toggleAssignee: (itemId, personId) => {
         setBill((current) => ({

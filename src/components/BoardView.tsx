@@ -9,10 +9,11 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core"
-import { GripVertical, Split } from "lucide-react"
+import { CopyPlus, GripVertical, Users } from "lucide-react"
 import { useState, type ReactNode } from "react"
 
 import { useBillState } from "@/bill-context"
+import { ItemMark } from "@/components/ItemMark"
 import { PersonChips } from "@/components/PeopleBar"
 import { Button } from "@/components/ui/button"
 import { formatMoney } from "@/lib/money"
@@ -33,7 +34,7 @@ function DragCard({
   columnId: string
   portionCents: number | null
 }) {
-  const { assignExclusive, splitEvenly, toggleAssignee, bill } = useBillState()
+  const { assignExclusive, splitEvenly, toggleAssignee, duplicateItem, bill } = useBillState()
   const dragId = `${item.id}::${columnId}`
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: dragId })
   const shared = item.assignees.length > 1
@@ -53,6 +54,7 @@ function DragCard({
         >
           <GripVertical />
         </button>
+        <ItemMark item={item} items={bill.items} size="sm" />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
             <p className="truncate text-sm font-medium">{item.name}</p>
@@ -65,10 +67,14 @@ function DragCard({
       </div>
       <div className="mt-2 flex flex-col gap-2">
         <PersonChips assignees={item.assignees} onToggle={(personId) => toggleAssignee(item.id, personId)} />
-        <div className="flex gap-1">
-          <Button type="button" size="xs" variant="outline" onClick={() => splitEvenly(item.id)} disabled={bill.people.length < 2}>
-            <Split />
-            Split evenly
+        <div className="flex flex-wrap gap-1">
+          <Button type="button" size="sm" variant="outline" onClick={() => splitEvenly(item.id)} disabled={bill.people.length < 2}>
+            <Users />
+            Everyone
+          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => duplicateItem(item.id)}>
+            <CopyPlus />
+            Copy
           </Button>
           {columnId !== "pool" && (
             <Button type="button" size="xs" variant="ghost" onClick={() => assignExclusive(item.id, null)}>

@@ -2,6 +2,7 @@ import { Check, Copy } from "lucide-react"
 import { useState } from "react"
 
 import { useBillState } from "@/bill-context"
+import { ItemMark } from "@/components/ItemMark"
 import { Button } from "@/components/ui/button"
 import { formatMoney } from "@/lib/money"
 
@@ -60,6 +61,13 @@ export function SettleView() {
             <li key={row.id} className="panel p-5" style={{ borderTopColor: person?.color, borderTopWidth: 4 }}>
               <p className="text-sm text-muted-foreground">{person?.name || "Unnamed"}</p>
               <p className="mt-1 font-heading text-4xl tabular-nums tracking-tight">{formatMoney(row.totalCents)}</p>
+              <div className="mt-3 flex flex-wrap gap-1">
+                {bill.items
+                  .filter((item) => item.assignees.includes(row.id))
+                  .map((item) => (
+                    <ItemMark key={item.id} item={item} items={bill.items} size="sm" />
+                  ))}
+              </div>
               <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
                 <div>
                   <dt className="text-muted-foreground">Items</dt>

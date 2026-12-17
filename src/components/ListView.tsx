@@ -1,7 +1,8 @@
-import { Trash2 } from "lucide-react"
+import { CopyPlus, Trash2, Users } from "lucide-react"
 import { useState } from "react"
 
 import { useBillState } from "@/bill-context"
+import { ItemMark } from "@/components/ItemMark"
 import { PersonChips } from "@/components/PeopleBar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -32,7 +33,7 @@ function PriceField({ cents, onChange, label }: { cents: number; onChange: (cent
 }
 
 export function ListView() {
-  const { bill, updateItem, removeItem, toggleAssignee } = useBillState()
+  const { bill, updateItem, removeItem, toggleAssignee, splitEvenly, duplicateItem } = useBillState()
 
   if (bill.items.length === 0) {
     return (
@@ -53,6 +54,7 @@ export function ListView() {
             style={unassigned ? { boxShadow: "inset 3px 0 0 #b45309" } : undefined}
           >
             <div className="flex flex-wrap items-center gap-2">
+              <ItemMark item={item} items={bill.items} />
               <Input
                 aria-label={`Item name, currently ${item.name}`}
                 className="min-w-0 flex-1 basis-40"
@@ -74,16 +76,30 @@ export function ListView() {
                 <Trash2 />
               </Button>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <PersonChips assignees={item.assignees} onToggle={(personId) => toggleAssignee(item.id, personId)} />
-              <span className="text-xs text-muted-foreground">
-                {unassigned
-                  ? "Not assigned"
-                  : item.assignees.length > 1
-                    ? `Split ${item.assignees.length} ways · ${formatMoney(item.priceCents)}`
-                    : formatMoney(item.priceCents)}
-              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={bill.people.length < 2}
+                onClick={() => splitEvenly(item.id)}
+              >
+                <Users />
+                Everyone
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={() => duplicateItem(item.id)}>
+                <CopyPlus />
+                Copy line
+              </Button>
             </div>
+            <p className="text-xs text-muted-foreground">
+              {unassigned
+                ? "Tap the people who share this line. They split the price evenly."
+                : item.assignees.length > 1
+                  ? `Split ${item.assignees.length} ways · ${formatMoney(Math.round(item.priceCents / item.assignees.length))} each`
+                  : `All of ${formatMoney(item.priceCents)} is on one person.`}
+            </p>
           </li>
         )
       })}

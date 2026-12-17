@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
 import { allocateCents } from "../src/lib/allocate.ts"
+import { iconKeyForName, itemMarks } from "../src/lib/itemIcon.ts"
 import { parseReceipt, receiptCharges } from "../src/lib/parseReceipt.ts"
 import { SAMPLE_RECEIPT_TEXT } from "../src/lib/sample.ts"
 import { settleBill } from "../src/lib/settle.ts"
@@ -105,5 +106,24 @@ describe("settleBill", () => {
     assert.equal(settlement.people[0].itemCents + settlement.people[1].itemCents, 1100)
     assert.equal(settlement.people[0].itemCents, 1000 + 50)
     assert.equal(settlement.people[1].itemCents, 50)
+  })
+})
+
+describe("itemMarks", () => {
+  it("gives two fries different colors and leaves a single burger alone", () => {
+    const items = [
+      { id: "1", name: "Fries", priceCents: 450, assignees: ["a", "b"] },
+      { id: "2", name: "Fries", priceCents: 450, assignees: ["c", "d", "e"] },
+      { id: "3", name: "Burger", priceCents: 1400, assignees: ["a"] },
+    ]
+    assert.equal(iconKeyForName("Fries"), "fries")
+    assert.equal(iconKeyForName("Slice of pie"), "dessert")
+    const marks = itemMarks(items)
+    assert.equal(marks[0].key, "fries")
+    assert.equal(marks[1].key, "fries")
+    assert.notEqual(marks[0].color, marks[1].color)
+    assert.equal(marks[0].color, "#db2777")
+    assert.equal(marks[1].color, "#15803d")
+    assert.equal(marks[2].color, "#6b4f3a")
   })
 })
