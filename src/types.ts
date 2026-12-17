@@ -10,6 +10,7 @@ export type ReceiptItem = {
   priceCents: number
   assignees: string[]
   emoji?: string | null
+  marker?: string | null
 }
 
 export type RateMode = "amount" | "percent"

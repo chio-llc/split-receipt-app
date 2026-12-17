@@ -20,7 +20,10 @@ type BillContextValue = {
   pasteText: string
   setPasteText: (text: string) => void
   replaceOpen: boolean
-  updateItem: (itemId: string, patch: { name?: string; priceCents?: number; emoji?: string | null }) => void
+  updateItem: (
+    itemId: string,
+    patch: { name?: string; priceCents?: number; emoji?: string | null; marker?: string | null },
+  ) => void
   removeItem: (itemId: string) => void
   addItem: (draft?: { name?: string; priceCents?: number }) => void
   duplicateItem: (itemId: string) => void

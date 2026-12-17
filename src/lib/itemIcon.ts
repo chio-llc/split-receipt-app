@@ -1,12 +1,39 @@
 import type { ReceiptItem } from "@/types"
 
 const MARKER_COLORS = [
-  { name: "blue", hex: "#2563eb" },
-  { name: "red", hex: "#dc2626" },
-  { name: "green", hex: "#16a34a" },
-  { name: "orange", hex: "#ea580c" },
-  { name: "purple", hex: "#7c3aed" },
-  { name: "teal", hex: "#0f766e" },
+  { name: "blue", hex: "#2563eb", emoji: "🔵" },
+  { name: "red", hex: "#dc2626", emoji: "🔴" },
+  { name: "green", hex: "#16a34a", emoji: "🟢" },
+  { name: "orange", hex: "#ea580c", emoji: "🟠" },
+  { name: "purple", hex: "#7c3aed", emoji: "🟣" },
+  { name: "yellow", hex: "#ca8a04", emoji: "🟡" },
+]
+
+export const SHAPE_CHOICES = [
+  "🔵",
+  "🔴",
+  "🟢",
+  "🟡",
+  "🟠",
+  "🟣",
+  "⚫",
+  "⚪",
+  "🟤",
+  "🟥",
+  "🟧",
+  "🟨",
+  "🟩",
+  "🟦",
+  "🟪",
+  "⬛",
+  "⬜",
+  "🟫",
+  "🔶",
+  "🔷",
+  "🔸",
+  "🔹",
+  "🔺",
+  "🔻",
 ]
 
 const RULES: { key: string; emoji: string; test: RegExp }[] = [
@@ -105,10 +132,12 @@ export function itemMarks(items: ReceiptItem[]) {
     seen.set(icon.key, index + 1)
     const twins = (counts.get(icon.key) ?? 0) > 1
     const marker = twins ? MARKER_COLORS[index % MARKER_COLORS.length] : null
+    const shape = item.marker || marker?.emoji || null
     return {
       id: item.id,
       key: icon.key,
       emoji: icon.emoji,
+      shape,
       color: marker?.hex ?? null,
       colorName: marker?.name ?? null,
       twinIndex: twins ? index + 1 : null,

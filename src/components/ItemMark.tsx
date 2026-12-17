@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { ICON_CHOICES, emojiForName, itemMarks } from "@/lib/itemIcon"
+import { ICON_CHOICES, SHAPE_CHOICES, emojiForName, itemMarks } from "@/lib/itemIcon"
 import type { ReceiptItem } from "@/types"
 
 const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif'
@@ -24,6 +24,7 @@ export function ItemMark({
 }) {
   const { updateItem } = useBillState()
   const [open, setOpen] = useState(false)
+  const [shapeOpen, setShapeOpen] = useState(false)
   const mark = itemMarks(items).find((entry) => entry.id === item.id)
   const emoji = mark?.emoji ?? emojiForName(item.name)
   const label = mark?.colorName
@@ -47,12 +48,17 @@ export function ItemMark({
         >
           {emoji}
         </button>
-        {mark?.color && (
-          <span
-            className={size === "sm" ? "size-3.5 rounded-full ring-2 ring-white" : "size-4 rounded-full ring-2 ring-white"}
-            style={{ background: mark.color }}
-            aria-hidden="true"
-          />
+        {mark?.shape && (
+          <button
+            type="button"
+            className="flex size-8 items-center justify-center text-lg"
+            style={{ fontFamily: EMOJI_FONT }}
+            aria-label={`Change the shape next to ${item.name || "this line"}`}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={() => setShapeOpen(true)}
+          >
+            {mark.shape}
+          </button>
         )}
       </span>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -86,6 +92,40 @@ export function ItemMark({
             }}
           >
             Match the name again
+          </button>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={shapeOpen} onOpenChange={setShapeOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Shape next to {item.name || "this line"}</DialogTitle>
+            <DialogDescription>Circles are first. Squares and diamonds follow.</DialogDescription>
+          </DialogHeader>
+          <div className="grid max-h-[50vh] grid-cols-6 gap-2 overflow-y-auto" style={{ fontFamily: EMOJI_FONT }}>
+            {SHAPE_CHOICES.map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                className="flex h-12 items-center justify-center rounded-xl bg-[#fff7ed] text-2xl ring-1 ring-black/10"
+                aria-label={`Use ${choice}`}
+                onClick={() => {
+                  updateItem(item.id, { marker: choice })
+                  setShapeOpen(false)
+                }}
+              >
+                {choice}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="text-sm text-muted-foreground underline underline-offset-2"
+            onClick={() => {
+              updateItem(item.id, { marker: null })
+              setShapeOpen(false)
+            }}
+          >
+            Use the automatic color
           </button>
         </DialogContent>
       </Dialog>

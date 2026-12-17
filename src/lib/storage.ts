@@ -76,6 +76,7 @@ export function loadBill(): Bill {
         .map((item) => ({
           ...item,
           emoji: typeof item.emoji === "string" ? item.emoji : null,
+          marker: typeof item.marker === "string" ? item.marker : null,
         })),
     }
   } catch {
