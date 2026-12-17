@@ -1,4 +1,14 @@
-import { emojiForName, itemMarks } from "@/lib/itemIcon"
+import { useState } from "react"
+
+import { useBillState } from "@/bill-context"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { ICON_CHOICES, emojiForName, itemMarks } from "@/lib/itemIcon"
 import type { ReceiptItem } from "@/types"
 
 const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif'
@@ -12,32 +22,73 @@ export function ItemMark({
   items: ReceiptItem[]
   size?: "sm" | "md"
 }) {
+  const { updateItem } = useBillState()
+  const [open, setOpen] = useState(false)
   const mark = itemMarks(items).find((entry) => entry.id === item.id)
   const emoji = mark?.emoji ?? emojiForName(item.name)
   const label = mark?.colorName
-    ? `${item.name || "Item"}, ${mark.colorName} dot`
-    : item.name || "Item"
+    ? `Change icon for ${item.name || "item"}, ${mark.colorName} dot`
+    : `Change icon for ${item.name || "item"}`
 
   return (
-    <span className="inline-flex shrink-0 items-center gap-1" role="img" aria-label={label}>
-      <span
-        className={
-          size === "sm"
-            ? "flex size-11 items-center justify-center rounded-xl bg-[#fff7ed] text-[1.7rem] ring-1 ring-black/10"
-            : "flex size-12 items-center justify-center rounded-2xl bg-[#fff7ed] text-[1.9rem] ring-1 ring-black/10"
-        }
-        style={{ fontFamily: EMOJI_FONT }}
-        aria-hidden="true"
-      >
-        {emoji}
+    <>
+      <span className="inline-flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          className={
+            size === "sm"
+              ? "flex size-11 items-center justify-center rounded-xl bg-[#fff7ed] text-[1.7rem] ring-1 ring-black/10"
+              : "flex size-12 items-center justify-center rounded-2xl bg-[#fff7ed] text-[1.9rem] ring-1 ring-black/10"
+          }
+          style={{ fontFamily: EMOJI_FONT }}
+          aria-label={label}
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={() => setOpen(true)}
+        >
+          {emoji}
+        </button>
+        {mark?.color && (
+          <span
+            className={size === "sm" ? "size-3.5 rounded-full ring-2 ring-white" : "size-4 rounded-full ring-2 ring-white"}
+            style={{ background: mark.color }}
+            aria-hidden="true"
+          />
+        )}
       </span>
-      {mark?.color && (
-        <span
-          className={size === "sm" ? "size-3.5 rounded-full ring-2 ring-white" : "size-4 rounded-full ring-2 ring-white"}
-          style={{ background: mark.color }}
-          aria-hidden="true"
-        />
-      )}
-    </span>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Icon for {item.name || "this line"}</DialogTitle>
+            <DialogDescription>The name picks an icon. Tap another one if it guessed wrong.</DialogDescription>
+          </DialogHeader>
+          <div className="grid max-h-[50vh] grid-cols-6 gap-2 overflow-y-auto" style={{ fontFamily: EMOJI_FONT }}>
+            {ICON_CHOICES.map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                className="flex h-12 items-center justify-center rounded-xl bg-[#fff7ed] text-2xl ring-1 ring-black/10"
+                aria-label={`Use ${choice}`}
+                onClick={() => {
+                  updateItem(item.id, { emoji: choice })
+                  setOpen(false)
+                }}
+              >
+                {choice}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="text-sm text-muted-foreground underline underline-offset-2"
+            onClick={() => {
+              updateItem(item.id, { emoji: null })
+              setOpen(false)
+            }}
+          >
+            Match the name again
+          </button>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }

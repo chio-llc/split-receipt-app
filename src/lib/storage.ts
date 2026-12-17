@@ -64,14 +64,19 @@ export function loadBill(): Bill {
       ...fresh,
       ...parsed,
       people: renamed,
-      items: parsed.items.filter(
-        (item) =>
-          item &&
-          typeof item.id === "string" &&
-          typeof item.name === "string" &&
-          typeof item.priceCents === "number" &&
-          Array.isArray(item.assignees),
-      ),
+      items: parsed.items
+        .filter(
+          (item) =>
+            item &&
+            typeof item.id === "string" &&
+            typeof item.name === "string" &&
+            typeof item.priceCents === "number" &&
+            Array.isArray(item.assignees),
+        )
+        .map((item) => ({
+          ...item,
+          emoji: typeof item.emoji === "string" ? item.emoji : null,
+        })),
     }
   } catch {
     return createBill()

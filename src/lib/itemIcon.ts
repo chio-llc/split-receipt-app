@@ -69,6 +69,13 @@ function hashName(name: string): number {
   return hash >>> 0
 }
 
+export const ICON_CHOICES = [...new Set([...RULES.map((rule) => rule.emoji), ...FALLBACK_EMOJIS])]
+
+export function iconForItem(item: Pick<ReceiptItem, "name" | "emoji">): { key: string; emoji: string } {
+  if (item.emoji) return { key: `pick:${item.emoji}`, emoji: item.emoji }
+  return iconForName(item.name)
+}
+
 export function iconForName(name: string): { key: string; emoji: string } {
   const normalized = normalize(name)
   const rule = RULES.find((entry) => entry.test.test(normalized))
@@ -88,12 +95,12 @@ export function emojiForName(name: string): string {
 export function itemMarks(items: ReceiptItem[]) {
   const counts = new Map<string, number>()
   for (const item of items) {
-    const key = iconKeyForName(item.name)
+    const key = iconForItem(item).key
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
   const seen = new Map<string, number>()
   return items.map((item) => {
-    const icon = iconForName(item.name)
+    const icon = iconForItem(item)
     const index = seen.get(icon.key) ?? 0
     seen.set(icon.key, index + 1)
     const twins = (counts.get(icon.key) ?? 0) > 1

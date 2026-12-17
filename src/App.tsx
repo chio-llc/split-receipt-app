@@ -1,15 +1,15 @@
-import { Columns3, List, Plus, RotateCcw } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { Columns3, List, RotateCcw } from "lucide-react"
+import { useState } from "react"
 
 import { BillProvider, useBillState } from "@/bill-context"
 import { BoardView } from "@/components/BoardView"
 import { CaptureBar } from "@/components/CaptureBar"
 import { DonateButton } from "@/components/DonateButton"
 import { InstallHint } from "@/components/InstallHint"
+import { LineComposer } from "@/components/LineComposer"
 import { ListView } from "@/components/ListView"
 import { PeopleBar } from "@/components/PeopleBar"
 import { ShareButton } from "@/components/ShareButton"
-import { StepList, type GuideStep } from "@/components/StepList"
 import { TaxTipBar } from "@/components/TaxTipBar"
 import { Button } from "@/components/ui/button"
 import {
@@ -32,138 +32,81 @@ const VIEWS: { id: ViewMode; label: string; icon: typeof List }[] = [
 function SplitReceiptApp() {
   const state = useBillState()
   const [resetOpen, setResetOpen] = useState(false)
-  const itemCount = state.bill.items.length
-  const [reached, setReached] = useState(() => (itemCount > 0 ? 4 : 1))
-  const [active, setActive] = useState(() => (itemCount > 0 ? 4 : 1))
-  const previousCount = useRef(itemCount)
-  const namedPeople = state.bill.people.filter((person) => person.name.trim().length > 0)
-  const assignedCount = state.bill.items.filter((item) => item.assignees.length > 0).length
-
-  useEffect(() => {
-    if (itemCount === 0) {
-      setReached(1)
-      setActive(1)
-    } else if (previousCount.current === 0) {
-      setReached((current) => Math.max(current, 2))
-      setActive(2)
-    }
-    previousCount.current = itemCount
-  }, [itemCount])
-
-  const openStep = (step: number) => {
-    setReached((current) => Math.max(current, step))
-    setActive(step)
-  }
-
-  const steps: GuideStep[] = [
-    {
-      title: "Add the receipt",
-      detail: "Take a photo or upload one. Paste the check only if the photo cannot be read.",
-      summary: `${itemCount} ${itemCount === 1 ? "line" : "lines"} on this check.`,
-      body: <CaptureBar />,
-    },
-    {
-      title: "Name everyone",
-      detail: "Person 1 and Person 2 are placeholders. Rename them, or add whoever is splitting this check.",
-      summary: namedPeople.map((person) => person.name).join(", ") || "No names yet.",
-      body: <PeopleBar />,
-      action: {
-        label: "These names are right",
-        disabled: namedPeople.length === 0,
-        onClick: () => openStep(3),
-      },
-    },
-    {
-      title: "Set tax and tip",
-      detail: "Amounts from the receipt are filled in here. If the receipt had no tax or tip, these stay at $0.00.",
-      summary: `Tax ${formatMoney(state.settlement.taxCents)} · Tip ${formatMoney(state.settlement.tipCents)}.`,
-      body: <TaxTipBar />,
-      action: {
-        label: "Continue to the lines",
-        onClick: () => openStep(4),
-      },
-    },
-    {
-      title: "Assign each line",
-      detail:
-        state.view === "list"
-          ? "Tap the people who share a line. Add a line here if the receipt missed one. The emoji follows the name: iced tea, hot tea, soda, and a smoothie each look different."
-          : "Hold a card, then drag it onto a person. A quick tap still changes the name, price, or who shares it.",
-      summary: `${assignedCount} of ${itemCount} ${itemCount === 1 ? "line" : "lines"} assigned.`,
-      body: (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-          <div className="flex w-full rounded-full bg-white/80 p-1 shadow-[0_10px_30px_-18px_rgba(40,24,12,0.8)] ring-1 ring-black/5 sm:w-auto sm:flex-1" role="tablist" aria-label="Receipt views">
-            {VIEWS.map((entry) => {
-              const Icon = entry.icon
-              const selected = state.view === entry.id
-              return (
-                <Button
-                  key={entry.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  size="sm"
-                  variant={selected ? "default" : "ghost"}
-                  className="flex-1 sm:flex-none"
-                  onClick={() => state.setView(entry.id)}
-                >
-                  <Icon />
-                  {entry.label}
-                </Button>
-              )
-            })}
-          </div>
-          <Button type="button" size="sm" variant="outline" onClick={() => state.addItem()}>
-            <Plus />
-            Add a line
-          </Button>
-          </div>
-          {state.view === "board" && <BoardView />}
-          {state.view === "list" && <ListView />}
-        </div>
-      ),
-    },
-  ]
 
   return (
     <div className="min-h-svh bg-[radial-gradient(900px_420px_at_0%_-10%,oklch(0.93_0.03_70),transparent_55%),radial-gradient(700px_380px_at_100%_0%,oklch(0.94_0.025_40),transparent_50%),oklch(0.965_0.01_85)] text-foreground">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#241c18]/95 text-[#f6f1ea] backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:px-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium tracking-[0.22em] text-[#e4cbb8] uppercase">Split the check</p>
-            <h1 className="font-heading text-2xl leading-none tracking-tight sm:text-3xl">Split Receipt</h1>
+            <h1 className="truncate font-heading text-xl leading-none tracking-tight sm:text-3xl">Split Receipt</h1>
           </div>
           <Button
             type="button"
             variant="ghost"
-            size="sm"
-            className="min-h-11 border border-white/25 text-[#f6f1ea] hover:bg-white/10 hover:text-white"
+            size="icon"
+            className="size-11 text-[#f6f1ea] hover:bg-white/10 hover:text-white"
+            aria-label="Start over"
             onClick={() => setResetOpen(true)}
           >
             <RotateCcw />
-            Start over
           </Button>
           <ShareButton className="bg-white text-[#241c18] hover:bg-white/90" />
-          <DonateButton className="bg-white text-[#241c18] hover:bg-white/90" />
+          <DonateButton className="border border-white/30 bg-transparent text-[#f6f1ea] hover:bg-white/10" />
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 pb-10">
+      <main className="mx-auto flex max-w-6xl flex-col gap-4 px-3 py-4 pb-28 sm:px-4 sm:pb-10">
         <p className="max-w-xl text-sm text-muted-foreground">
-          Four steps. Only the current one is open, and the next appears when you finish this one.
+          Type each line, or scan a receipt when you have one. Tap an icon if the guess is wrong.
           {state.message ? ` ${state.message}` : ""}
         </p>
         <InstallHint />
-        <StepList steps={steps} active={active} reached={reached} onEdit={setActive} />
-
-        <footer className="pt-4 text-xs text-muted-foreground">
+        <PeopleBar />
+        <div className="hidden sm:block">
+          <LineComposer />
+        </div>
+        <CaptureBar />
+        <div className="flex w-full max-w-xs rounded-full bg-white/80 p-1 ring-1 ring-black/5" role="tablist" aria-label="Receipt views">
+          {VIEWS.map((entry) => {
+            const Icon = entry.icon
+            const selected = state.view === entry.id
+            return (
+              <Button
+                key={entry.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                size="sm"
+                variant={selected ? "default" : "ghost"}
+                className="flex-1"
+                onClick={() => state.setView(entry.id)}
+              >
+                <Icon />
+                {entry.label}
+              </Button>
+            )
+          })}
+        </div>
+        {state.view === "board" && <BoardView />}
+        {state.view === "list" && <ListView />}
+        <details className="panel p-4">
+          <summary className="cursor-pointer text-sm font-medium">
+            Tax {formatMoney(state.settlement.taxCents)} · Tip {formatMoney(state.settlement.tipCents)}
+          </summary>
+          <div className="mt-4">
+            <TaxTipBar />
+          </div>
+        </details>
+        <footer className="pt-2 text-xs text-muted-foreground">
           Share this tool:{" "}
           <a className="underline underline-offset-2" href={site.shareUrl}>
             {site.shareUrl}
           </a>
         </footer>
       </main>
+      <div className="sm:hidden">
+        <LineComposer />
+      </div>
 
       <Dialog open={state.pasteOpen} onOpenChange={state.setPasteOpen}>
         <DialogContent className="sm:max-w-lg">

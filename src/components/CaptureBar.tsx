@@ -1,4 +1,4 @@
-import { Camera, ImagePlus, LoaderCircle, Plus, TextCursorInput } from "lucide-react"
+import { Camera, ImagePlus, LoaderCircle, TextCursorInput } from "lucide-react"
 
 import { useBillState } from "@/bill-context"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -39,7 +39,7 @@ function PhotoInput({
 }
 
 export function CaptureBar() {
-  const { status, message, previewUrl, readFile, setPasteOpen, addItem, bill } = useBillState()
+  const { status, message, previewUrl, readFile, setPasteOpen, bill } = useBillState()
   const empty = bill.items.length === 0
   const busy = status === "reading"
 
@@ -62,17 +62,13 @@ export function CaptureBar() {
       <div className={cn("flex flex-wrap items-center gap-2", !empty && "mt-4")}>
         <PhotoInput label="Take photo" capture icon="camera" busy={busy} onFile={(file) => void readFile(file)} />
         <PhotoInput label="Upload photo" icon="upload" busy={busy} onFile={(file) => void readFile(file)} />
-        <Button type="button" size="sm" variant="outline" onClick={addItem}>
-          <Plus />
-          Add a line
-        </Button>
         <Button type="button" size="sm" variant="ghost" onClick={() => setPasteOpen(true)}>
           <TextCursorInput />
           Paste text
         </Button>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">
-        Take photo asks for the camera. Upload photo uses a picture you already have. Paste text is there when a photo cannot be read.
+      <p className="mt-2 text-xs text-muted-foreground">
+        Skip this if you are typing the lines yourself.
       </p>
       {message && <p className="mt-2 text-sm text-muted-foreground">{message}</p>}
     </section>

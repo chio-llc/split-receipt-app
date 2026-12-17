@@ -122,7 +122,7 @@ function Column({
     <section
       ref={setNodeRef}
       className={cn(
-        "panel flex w-[min(18rem,82vw)] shrink-0 snap-start flex-col",
+        "panel flex min-h-40 w-full min-w-0 flex-col",
         isOver && "ring-2 ring-primary",
       )}
       style={accent ? { borderTopColor: accent, borderTopWidth: 4 } : undefined}
@@ -134,7 +134,7 @@ function Column({
         </div>
         <p className="mt-1 text-xs text-muted-foreground tabular-nums">{detail}</p>
       </header>
-      <div className="flex min-h-48 flex-1 flex-col gap-2 p-2">{children}</div>
+      <div className="flex min-h-24 flex-1 flex-col gap-2 p-2">{children}</div>
     </section>
   )
 }
@@ -155,14 +155,6 @@ export function BoardView() {
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
   )
-
-  if (bill.items.length === 0) {
-    return (
-      <p className="rounded-2xl border border-dashed bg-card px-4 py-8 text-center text-sm text-muted-foreground">
-        No lines yet. Add a receipt, then hold a card and drag it onto a person.
-      </p>
-    )
-  }
 
   const activeItem = bill.items.find((item) => item.id === activeDragId?.split("::")[0])
 
@@ -187,9 +179,9 @@ export function BoardView() {
       onDragCancel={() => setActiveDragId(null)}
     >
       <p className="text-xs text-muted-foreground">
-        Hold a card, then drag it. A quick tap still edits the name, price, or people. Swipe sideways for more people.
+        Hold a card, then drag it onto a person. Tap the icon to change it.
       </p>
-      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         <Column
           id="pool"
           title="Not assigned"

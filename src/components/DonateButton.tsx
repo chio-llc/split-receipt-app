@@ -37,10 +37,11 @@ export function DonateButton({ className }: { className?: string }) {
         target="_blank"
         rel="noreferrer"
         data-slot="button"
-        className={cn(buttonVariants({ size: "sm" }), "min-h-11 shrink-0", className)}
+        aria-label="Donate"
+        className={cn(buttonVariants({ size: "icon" }), "size-11 shrink-0 sm:w-auto sm:px-3", className)}
       >
         <Heart />
-        Donate
+        <span className="sr-only sm:not-sr-only">Donate</span>
       </a>
     )
   }
@@ -52,11 +53,12 @@ export function DonateButton({ className }: { className?: string }) {
         aria-expanded={open}
         aria-controls={menuId}
         data-slot="button"
-        className={cn(buttonVariants({ size: "sm" }), "min-h-11", className)}
+        aria-label="Donate"
+        className={cn(buttonVariants({ size: "icon" }), "size-11 sm:w-auto sm:px-3", className)}
         onClick={() => setOpen((current) => !current)}
       >
         <Heart />
-        Donate
+        <span className="sr-only sm:not-sr-only">Donate</span>
       </button>
       {open && (
         <div

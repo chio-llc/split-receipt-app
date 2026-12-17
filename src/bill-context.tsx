@@ -20,9 +20,9 @@ type BillContextValue = {
   pasteText: string
   setPasteText: (text: string) => void
   replaceOpen: boolean
-  updateItem: (itemId: string, patch: { name?: string; priceCents?: number }) => void
+  updateItem: (itemId: string, patch: { name?: string; priceCents?: number; emoji?: string | null }) => void
   removeItem: (itemId: string) => void
-  addItem: () => void
+  addItem: (draft?: { name?: string; priceCents?: number }) => void
   duplicateItem: (itemId: string) => void
   toggleAssignee: (itemId: string, personId: string) => void
   assignExclusive: (itemId: string, personId: string | null) => void
@@ -130,12 +130,13 @@ export function BillProvider({ children }: { children: ReactNode }) {
           items: current.items.filter((item) => item.id !== itemId),
         }))
       },
-      addItem: () => {
+      addItem: (draft) => {
+        const name = draft?.name?.trim() || "New item"
         setBill((current) => ({
           ...current,
           items: [
             ...current.items,
-            { id: createId(), name: "New item", priceCents: 0, assignees: [] },
+            { id: createId(), name, priceCents: draft?.priceCents ?? 0, assignees: [], emoji: null },
           ],
         }))
       },
@@ -144,7 +145,13 @@ export function BillProvider({ children }: { children: ReactNode }) {
           const index = current.items.findIndex((item) => item.id === itemId)
           if (index < 0) return current
           const source = current.items[index]
-          const copy = { id: createId(), name: source.name, priceCents: source.priceCents, assignees: [] }
+          const copy = {
+            id: createId(),
+            name: source.name,
+            priceCents: source.priceCents,
+            assignees: [],
+            emoji: source.emoji ?? null,
+          }
           const items = [...current.items]
           items.splice(index + 1, 0, copy)
           return { ...current, items }

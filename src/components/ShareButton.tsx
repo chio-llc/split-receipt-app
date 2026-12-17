@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { site } from "@/config"
 import { cn } from "@/lib/utils"
 
-export function ShareButton({ className }: { className?: string }) {
+export function ShareButton({ className, compact = false }: { className?: string; compact?: boolean }) {
   const [copied, setCopied] = useState(false)
 
   const onShare = async () => {
@@ -32,11 +32,12 @@ export function ShareButton({ className }: { className?: string }) {
     <button
       type="button"
       data-slot="button"
-      className={cn(buttonVariants({ size: "sm" }), "min-h-11 shrink-0", className)}
+      aria-label={copied ? "Link copied" : "Share"}
+      className={cn(buttonVariants({ size: compact ? "icon" : "sm" }), "size-11 shrink-0 sm:w-auto sm:px-3", className)}
       onClick={() => void onShare()}
     >
       {copied ? <Check /> : <Share />}
-      {copied ? "Copied" : "Share"}
+      <span className="sr-only sm:not-sr-only">{copied ? "Copied" : "Share"}</span>
     </button>
   )
 }
