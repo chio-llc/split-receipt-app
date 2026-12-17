@@ -29,6 +29,7 @@
 export const site = {
   name: "Split Receipt",
   shareUrl: "https://chio-llc.github.io/split-receipt-app/",
+  shareText: "Split a receipt with tax and tip included.",
   paypalUrl: "",
   cardUrl: "",
   githubUrl: "https://github.com/sponsors/chio-llc",

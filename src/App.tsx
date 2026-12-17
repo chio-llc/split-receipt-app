@@ -8,6 +8,7 @@ import { DonateButton } from "@/components/DonateButton"
 import { ListView } from "@/components/ListView"
 import { PeopleBar } from "@/components/PeopleBar"
 import { SettleView } from "@/components/SettleView"
+import { ShareButton } from "@/components/ShareButton"
 import { StepList, type GuideStep } from "@/components/StepList"
 import { TaxTipBar } from "@/components/TaxTipBar"
 import { Button } from "@/components/ui/button"
@@ -145,6 +146,7 @@ function SplitReceiptApp() {
             <RotateCcw />
             Start over
           </Button>
+          <ShareButton className="bg-white text-[#241c18] hover:bg-white/90" />
           <DonateButton className="bg-white text-[#241c18] hover:bg-white/90" />
         </div>
       </header>
