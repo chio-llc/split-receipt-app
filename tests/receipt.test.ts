@@ -150,6 +150,8 @@ describe("itemMarks", () => {
     assert.equal(emojiForName("Mango smoothie"), "🍹")
     assert.equal(emojiForName("Chicken sandwich"), "🥪")
     assert.equal(emojiForName("Side of slaw"), "🥗")
+    assert.equal(emojiForName("Dumpling"), "🥟")
+    assert.equal(emojiForName("Pork dumplings"), "🥟")
     assert.notEqual(emojiForName("Side of slaw"), "🧋")
     const marks = itemMarks(items)
     assert.equal(marks[0].emoji, "🍟")
