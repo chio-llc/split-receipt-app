@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { donateMethods, site } from "@/config"
 import { cn } from "@/lib/utils"
 
-export function DonateButton({ className }: { className?: string }) {
+export function DonateButton({ className, compact = false }: { className?: string; compact?: boolean }) {
   const methods = donateMethods()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -38,10 +38,14 @@ export function DonateButton({ className }: { className?: string }) {
         rel="noreferrer"
         data-slot="button"
         aria-label="Donate"
-        className={cn(buttonVariants({ size: "icon" }), "size-11 shrink-0 sm:w-auto sm:px-3", className)}
+        className={cn(
+          buttonVariants({ size: compact ? "icon" : "default" }),
+          compact ? "size-11 shrink-0 sm:w-auto sm:px-3" : "min-h-11 px-4",
+          className,
+        )}
       >
         <Heart />
-        <span className="sr-only sm:not-sr-only">Donate</span>
+        <span className={compact ? "sr-only sm:not-sr-only" : undefined}>Donate</span>
       </a>
     )
   }
@@ -54,17 +58,24 @@ export function DonateButton({ className }: { className?: string }) {
         aria-controls={menuId}
         data-slot="button"
         aria-label="Donate"
-        className={cn(buttonVariants({ size: "icon" }), "size-11 sm:w-auto sm:px-3", className)}
+        className={cn(
+          buttonVariants({ size: compact ? "icon" : "default" }),
+          compact ? "size-11 sm:w-auto sm:px-3" : "min-h-11 px-4",
+          className,
+        )}
         onClick={() => setOpen((current) => !current)}
       >
         <Heart />
-        <span className="sr-only sm:not-sr-only">Donate</span>
+        <span className={compact ? "sr-only sm:not-sr-only" : undefined}>Donate</span>
       </button>
       {open && (
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 z-50 mt-2 w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border bg-white p-1 text-left text-[#241c18] shadow-xl"
+          className={cn(
+            "absolute right-0 z-50 w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border bg-white p-1 text-left text-[#241c18] shadow-xl",
+            compact ? "mt-2" : "bottom-full mb-2",
+          )}
         >
           <p className="px-3 py-2 text-xs text-neutral-600">
             {site.name} does not store a card or a PayPal login. Each choice opens the payment site.

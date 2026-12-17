@@ -51,7 +51,7 @@ function SplitReceiptApp() {
             <RotateCcw />
           </Button>
           <ShareButton className="bg-white text-[#241c18] hover:bg-white/90" />
-          <DonateButton className="border border-white/30 bg-transparent text-[#f6f1ea] hover:bg-white/10" />
+          <DonateButton compact className="border border-white/30 bg-transparent text-[#f6f1ea] hover:bg-white/10" />
         </div>
       </header>
 
@@ -97,6 +97,16 @@ function SplitReceiptApp() {
             <TaxTipBar />
           </div>
         </details>
+        <section className="panel flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase">Last step</p>
+            <h2 className="font-heading text-2xl tracking-tight">This tool is free</h2>
+            <p className="mt-1 max-w-md text-sm text-muted-foreground">
+              If the split saved you the math, a donation keeps the page online.
+            </p>
+          </div>
+          <DonateButton className="bg-[#241c18] text-white hover:bg-[#241c18]/90" />
+        </section>
         <footer className="pt-2 text-xs text-muted-foreground">
           Share this tool:{" "}
           <a className="underline underline-offset-2" href={site.shareUrl}>
