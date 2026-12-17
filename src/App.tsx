@@ -5,6 +5,7 @@ import { BillProvider, useBillState } from "@/bill-context"
 import { BoardView } from "@/components/BoardView"
 import { CaptureBar } from "@/components/CaptureBar"
 import { DonateButton } from "@/components/DonateButton"
+import { InstallHint } from "@/components/InstallHint"
 import { ListView } from "@/components/ListView"
 import { PeopleBar } from "@/components/PeopleBar"
 import { ShareButton } from "@/components/ShareButton"
@@ -153,6 +154,7 @@ function SplitReceiptApp() {
           Four steps. Only the current one is open, and the next appears when you finish this one.
           {state.message ? ` ${state.message}` : ""}
         </p>
+        <InstallHint />
         <StepList steps={steps} active={active} reached={reached} onEdit={setActive} />
 
         <footer className="pt-4 text-xs text-muted-foreground">

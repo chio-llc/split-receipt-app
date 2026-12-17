@@ -12,6 +12,8 @@ https://chio-llc.github.io/split-receipt-app/
 
 Send that URL. People open it and use the tool. The **Donate** button is in the header.
 
+On a phone, save that page to the home screen. Safari: Share, then Add to Home Screen. Chrome: menu, then Install app or Add to Home screen. The icon label is **Split Bill**. The full name inside the app stays **Split Receipt**. It opens without the browser toolbar.
+
 ## Deploy to GitHub Pages for free
 
 GitHub's free plan serves Pages sites from **public** repositories. This project publishes the built site on a `gh-pages` branch.
