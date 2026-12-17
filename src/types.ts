@@ -27,7 +27,7 @@ export type Bill = {
   tipBase: TipBase
 }
 
-export type ViewMode = "list" | "board" | "settle"
+export type ViewMode = "list" | "board"
 
 export type ParsedReceipt = {
   items: { name: string; priceCents: number }[]

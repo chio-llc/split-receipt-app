@@ -1,4 +1,4 @@
-import { Columns3, List, ReceiptText, RotateCcw } from "lucide-react"
+import { Columns3, List, RotateCcw } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 import { BillProvider, useBillState } from "@/bill-context"
@@ -7,7 +7,6 @@ import { CaptureBar } from "@/components/CaptureBar"
 import { DonateButton } from "@/components/DonateButton"
 import { ListView } from "@/components/ListView"
 import { PeopleBar } from "@/components/PeopleBar"
-import { SettleView } from "@/components/SettleView"
 import { ShareButton } from "@/components/ShareButton"
 import { StepList, type GuideStep } from "@/components/StepList"
 import { TaxTipBar } from "@/components/TaxTipBar"
@@ -25,9 +24,8 @@ import { formatMoney } from "@/lib/money"
 import type { ViewMode } from "@/types"
 
 const VIEWS: { id: ViewMode; label: string; icon: typeof List }[] = [
-  { id: "list", label: "List", icon: List },
   { id: "board", label: "Board", icon: Columns3 },
-  { id: "settle", label: "Settle", icon: ReceiptText },
+  { id: "list", label: "List", icon: List },
 ]
 
 function SplitReceiptApp() {
@@ -37,10 +35,6 @@ function SplitReceiptApp() {
   const [reached, setReached] = useState(() => (itemCount > 0 ? 4 : 1))
   const [active, setActive] = useState(() => (itemCount > 0 ? 4 : 1))
   const previousCount = useRef(itemCount)
-  const unassigned =
-    state.settlement.unassignedItemCents +
-    state.settlement.unassignedTaxCents +
-    state.settlement.unassignedTipCents
   const namedPeople = state.bill.people.filter((person) => person.name.trim().length > 0)
   const assignedCount = state.bill.items.filter((item) => item.assignees.length > 0).length
 
@@ -92,10 +86,8 @@ function SplitReceiptApp() {
       title: "Assign each line",
       detail:
         state.view === "list"
-          ? "Tap the people who share a line. Everyone splits it across the whole table. Copy a line when two orders of the same food go to different people. A second fries keeps the fries emoji and adds a colored dot so the groups stay separate."
-          : state.view === "board"
-            ? "Drag a line onto a person, or split it evenly."
-            : "This is what each person pays. Copy it into a text.",
+          ? "Tap the people who share a line. Everyone splits it across the whole table. Copy a line when two orders of the same food go to different people. Totals above the lines include each person's tax and tip."
+          : "Drag a line onto a person, or split it evenly. Each column shows that person's total, with tax and tip included.",
       summary: `${assignedCount} of ${itemCount} ${itemCount === 1 ? "line" : "lines"} assigned.`,
       body: (
         <div className="flex flex-col gap-4">
@@ -120,9 +112,8 @@ function SplitReceiptApp() {
               )
             })}
           </div>
-          {state.view === "list" && <ListView />}
           {state.view === "board" && <BoardView />}
-          {state.view === "settle" && <SettleView />}
+          {state.view === "list" && <ListView />}
         </div>
       ),
     },
@@ -151,7 +142,7 @@ function SplitReceiptApp() {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 pb-32">
+      <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 pb-10">
         <p className="max-w-xl text-sm text-muted-foreground">
           Four steps. Only the current one is open, and the next appears when you finish this one.
           {state.message ? ` ${state.message}` : ""}
@@ -165,30 +156,6 @@ function SplitReceiptApp() {
           </a>
         </footer>
       </main>
-
-      {active === 4 && state.bill.items.length > 0 && (
-        <div className="fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 px-3">
-          <div className="mx-auto flex max-w-6xl gap-5 overflow-x-auto rounded-3xl border border-white/70 bg-white/90 px-5 py-3 shadow-[0_18px_50px_-24px_rgba(40,24,12,0.65)] backdrop-blur">
-            {state.settlement.people.map((row) => {
-              const person = state.bill.people.find((candidate) => candidate.id === row.id)
-              return (
-                <div key={row.id} className="min-w-24">
-                  <p className="truncate text-xs" style={{ color: person?.color }}>
-                    {person?.name || "Unnamed"}
-                  </p>
-                  <p className="text-lg font-semibold tabular-nums">{formatMoney(row.totalCents)}</p>
-                </div>
-              )
-            })}
-            {unassigned !== 0 && (
-              <div className="min-w-28">
-                <p className="text-xs text-amber-800">Unassigned</p>
-                <p className="text-lg font-semibold tabular-nums">{formatMoney(unassigned)}</p>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
       <Dialog open={state.pasteOpen} onOpenChange={state.setPasteOpen}>
         <DialogContent className="sm:max-w-lg">

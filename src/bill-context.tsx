@@ -61,7 +61,7 @@ function commitParsed(parsed: ParsedReceipt, current: Bill): Bill {
 
 export function BillProvider({ children }: { children: ReactNode }) {
   const [bill, setBill] = useState<Bill>(() => loadBill())
-  const [view, setView] = useState<ViewMode>("list")
+  const [view, setView] = useState<ViewMode>("board")
   const [status, setStatus] = useState<"idle" | "reading">("idle")
   const [message, setMessage] = useState<string | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -96,7 +96,7 @@ export function BillProvider({ children }: { children: ReactNode }) {
       return
     }
     setBill((current) => commitParsed(parsed, current))
-    setView("list")
+    setView("board")
     const taxNote =
       parsed.taxCents != null ? `Tax ${formatMoney(parsed.taxCents)}.` : "Tax left at $0.00."
     const tipNote =
@@ -253,7 +253,7 @@ export function BillProvider({ children }: { children: ReactNode }) {
       cancelReplace: () => setPendingText(null),
       reset: () => {
         setBill(createBill())
-        setView("list")
+        setView("board")
         setMessage(null)
         setPasteText("")
         setPendingText(null)

@@ -15,6 +15,7 @@ import { useState, type ReactNode } from "react"
 import { useBillState } from "@/bill-context"
 import { ItemMark } from "@/components/ItemMark"
 import { PersonChips } from "@/components/PeopleBar"
+import { TotalsPanel } from "@/components/TotalsPanel"
 import { Button } from "@/components/ui/button"
 import { formatMoney } from "@/lib/money"
 import { lineShareCents } from "@/lib/settle"
@@ -90,13 +91,15 @@ function DragCard({
 function Column({
   id,
   title,
-  subtitle,
+  total,
+  detail,
   accent,
   children,
 }: {
   id: string
   title: string
-  subtitle: string
+  total: string
+  detail: string
   accent?: string
   children: ReactNode
 }) {
@@ -111,9 +114,12 @@ function Column({
       )}
       style={accent ? { borderTopColor: accent, borderTopWidth: 4 } : undefined}
     >
-      <header className="px-3 py-2">
-        <h3 className="text-sm font-medium">{title}</h3>
-        <p className="text-xs text-muted-foreground tabular-nums">{subtitle}</p>
+      <header className="px-3 py-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="truncate text-sm font-medium">{title}</h3>
+          <p className="font-heading text-2xl tabular-nums tracking-tight">{total}</p>
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground tabular-nums">{detail}</p>
       </header>
       <div className="flex min-h-48 flex-1 flex-col gap-2 p-2">{children}</div>
     </section>
@@ -155,6 +161,8 @@ export function BoardView() {
   const unassigned = bill.items.filter((item) => item.assignees.length === 0)
 
   return (
+    <div className="flex flex-col gap-4">
+    <TotalsPanel />
     <DndContext
       sensors={sensors}
       collisionDetection={pointerWithin}
@@ -167,10 +175,13 @@ export function BoardView() {
         <Column
           id="pool"
           title="Not assigned"
-          subtitle={
+          total={formatMoney(
+            settlement.unassignedItemCents + settlement.unassignedTaxCents + settlement.unassignedTipCents,
+          )}
+          detail={
             unassigned.length === 0
               ? "Everything has a person"
-              : `${formatMoney(settlement.unassignedItemCents)} still here`
+              : `Items ${formatMoney(settlement.unassignedItemCents)} · tax ${formatMoney(settlement.unassignedTaxCents)} · tip ${formatMoney(settlement.unassignedTipCents)}`
           }
         >
           {unassigned.map((item) => (
@@ -186,7 +197,8 @@ export function BoardView() {
               id={person.id}
               title={person.name || "Unnamed"}
               accent={person.color}
-              subtitle={`Owes ${formatMoney(personSettlement?.totalCents ?? 0)}`}
+              total={formatMoney(personSettlement?.totalCents ?? 0)}
+              detail={`Items ${formatMoney(personSettlement?.itemCents ?? 0)} · tax ${formatMoney(personSettlement?.taxCents ?? 0)} · tip ${formatMoney(personSettlement?.tipCents ?? 0)}`}
             >
               {items.map((item) => (
                 <DragCard
@@ -202,5 +214,6 @@ export function BoardView() {
       </div>
       <DragOverlay>{activeItem ? <CardPreview item={activeItem} /> : null}</DragOverlay>
     </DndContext>
+    </div>
   )
 }

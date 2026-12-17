@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useBillState } from "@/bill-context"
 import { ItemMark } from "@/components/ItemMark"
 import { PersonChips } from "@/components/PeopleBar"
+import { TotalsPanel } from "@/components/TotalsPanel"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { formatMoney, parseMoneyInput } from "@/lib/money"
@@ -44,6 +45,8 @@ export function ListView() {
   }
 
   return (
+    <div className="flex flex-col gap-4">
+    <TotalsPanel />
     <ul className="flex flex-col gap-2">
       {bill.items.map((item) => {
         const unassigned = item.assignees.length === 0
@@ -104,5 +107,6 @@ export function ListView() {
         )
       })}
     </ul>
+    </div>
   )
 }
