@@ -1,0 +1,84 @@
+import assert from "node:assert/strict"
+import { describe, it } from "node:test"
+
+import { allocateCents } from "../src/lib/allocate.ts"
+import { parseReceipt } from "../src/lib/parseReceipt.ts"
+import { SAMPLE_RECEIPT_TEXT } from "../src/lib/sample.ts"
+import { settleBill } from "../src/lib/settle.ts"
+
+describe("parseReceipt", () => {
+  it("pulls items, tax, and tip off a diner check", () => {
+    const parsed = parseReceipt(SAMPLE_RECEIPT_TEXT)
+    assert.deepEqual(
+      parsed.items.map((item) => item.name),
+      ["Burger", "Fries", "Iced tea", "Slice of pie"],
+    )
+    assert.equal(parsed.items.reduce((sum, item) => sum + item.priceCents, 0), 2775)
+    assert.equal(parsed.taxCents, 222)
+    assert.equal(parsed.tipCents, 500)
+    assert.equal(parsed.subtotalCents, 2775)
+    assert.equal(parsed.totalCents, 3497)
+  })
+
+  it("keeps the last price, ignores dates, and reads a percent tax", () => {
+    const parsed = parseReceipt(`2 x Latte        4.50 9.00
+Croissant ........ 3.50
+12.17.2026
+Tax 8.5% 1.06
+TOTAL 13.56
+`)
+    assert.deepEqual(parsed.items, [
+      { name: "Latte", priceCents: 900 },
+      { name: "Croissant", priceCents: 350 },
+    ])
+    assert.equal(parsed.taxCents, 106)
+    assert.equal(parsed.totalCents, 1356)
+  })
+
+  it("treats a parenthetical coupon as a discount", () => {
+    const parsed = parseReceipt(`Salad 12.00
+Coupon (2.00)
+Subtotal 10.00
+`)
+    assert.equal(parsed.items[1].priceCents, -200)
+    assert.equal(parsed.subtotalCents, 1000)
+  })
+})
+
+describe("allocateCents", () => {
+  it("gives leftover pennies to the larger fraction", () => {
+    assert.deepEqual(allocateCents(100, [1, 1, 1]), [34, 33, 33])
+  })
+})
+
+describe("settleBill", () => {
+  it("splits a shared item and the receipt tax without losing a cent", () => {
+    const settlement = settleBill({
+      people: [
+        { id: "a", name: "Alex", color: "#000" },
+        { id: "b", name: "Jordan", color: "#111" },
+      ],
+      items: [
+        { id: "1", name: "Burger", priceCents: 1000, assignees: ["a"] },
+        { id: "2", name: "Pie", priceCents: 100, assignees: ["a", "b"] },
+        { id: "3", name: "Tea", priceCents: 325, assignees: [] },
+      ],
+      taxMode: "amount",
+      taxAmountCents: 115,
+      taxPercent: 0,
+      tipMode: "percent",
+      tipAmountCents: 0,
+      tipPercent: 20,
+      tipBase: "subtotal",
+    })
+
+    const peopleTotal = settlement.people.reduce((sum, person) => sum + person.totalCents, 0)
+    const unassigned =
+      settlement.unassignedItemCents + settlement.unassignedTaxCents + settlement.unassignedTipCents
+    assert.equal(peopleTotal + unassigned, settlement.itemSubtotalCents + settlement.taxCents + settlement.tipCents)
+    assert.equal(settlement.unassignedItemCents, 325)
+    assert.equal(settlement.people[0].itemCents + settlement.people[1].itemCents, 1100)
+    assert.equal(settlement.people[0].itemCents, 1000 + 50)
+    assert.equal(settlement.people[1].itemCents, 50)
+  })
+})

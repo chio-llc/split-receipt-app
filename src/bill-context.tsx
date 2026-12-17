@@ -1,0 +1,270 @@
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+
+import { formatMoney } from "@/lib/money"
+import { parseReceipt } from "@/lib/parseReceipt"
+import { readReceiptImage } from "@/lib/ocr"
+import { SAMPLE_RECEIPT_TEXT } from "@/lib/sample"
+import { settleBill, type Settlement } from "@/lib/settle"
+import { createBill, createId, loadBill, nextPersonColor, saveBill } from "@/lib/storage"
+import type { Bill, ParsedReceipt, ViewMode } from "@/types"
+
+type BillContextValue = {
+  bill: Bill
+  view: ViewMode
+  setView: (view: ViewMode) => void
+  settlement: Settlement
+  status: "idle" | "reading"
+  message: string | null
+  previewUrl: string | null
+  pasteOpen: boolean
+  setPasteOpen: (open: boolean) => void
+  pasteText: string
+  setPasteText: (text: string) => void
+  replaceOpen: boolean
+  updateItem: (itemId: string, patch: { name?: string; priceCents?: number }) => void
+  removeItem: (itemId: string) => void
+  addItem: () => void
+  toggleAssignee: (itemId: string, personId: string) => void
+  assignExclusive: (itemId: string, personId: string | null) => void
+  splitEvenly: (itemId: string) => void
+  renamePerson: (personId: string, name: string) => void
+  addPerson: () => void
+  removePerson: (personId: string) => void
+  setTaxMode: (mode: Bill["taxMode"]) => void
+  setTaxAmountCents: (cents: number) => void
+  setTaxPercent: (percent: number) => void
+  setTipMode: (mode: Bill["tipMode"]) => void
+  setTipAmountCents: (cents: number) => void
+  setTipPercent: (percent: number) => void
+  setTipBase: (base: Bill["tipBase"]) => void
+  readFile: (file: File) => Promise<void>
+  applyPastedText: (force?: boolean) => void
+  confirmReplace: () => void
+  cancelReplace: () => void
+  loadSample: () => void
+  reset: () => void
+}
+
+const BillContext = createContext<BillContextValue | null>(null)
+
+function commitParsed(parsed: ParsedReceipt, current: Bill): Bill {
+  return {
+    ...current,
+    items: parsed.items.map((item) => ({
+      id: createId(),
+      name: item.name,
+      priceCents: item.priceCents,
+      assignees: [],
+    })),
+    taxMode: parsed.taxCents != null ? "amount" : current.taxMode,
+    taxAmountCents: parsed.taxCents ?? current.taxAmountCents,
+    tipMode: parsed.tipCents != null ? "amount" : current.tipMode,
+    tipAmountCents: parsed.tipCents ?? current.tipAmountCents,
+  }
+}
+
+export function BillProvider({ children }: { children: ReactNode }) {
+  const [bill, setBill] = useState<Bill>(() => loadBill())
+  const [view, setView] = useState<ViewMode>("list")
+  const [status, setStatus] = useState<"idle" | "reading">("idle")
+  const [message, setMessage] = useState<string | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [pasteOpen, setPasteOpen] = useState(false)
+  const [pasteText, setPasteText] = useState("")
+  const [pendingText, setPendingText] = useState<string | null>(null)
+  const billRef = useRef(bill)
+
+  useEffect(() => {
+    billRef.current = bill
+    saveBill(bill)
+  }, [bill])
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl)
+    }
+  }, [previewUrl])
+
+  const settlement = useMemo(() => settleBill(bill), [bill])
+
+  const applyText = (text: string, force = false) => {
+    const parsed = parseReceipt(text)
+    if (parsed.items.length === 0) {
+      setPasteText(text)
+      setPasteOpen(true)
+      setMessage("No item prices found. Edit the text and try again, or add lines yourself.")
+      return
+    }
+    if (!force && billRef.current.items.length > 0) {
+      setPendingText(text)
+      return
+    }
+    setBill((current) => commitParsed(parsed, current))
+    setView("list")
+    const taxNote = parsed.taxCents != null ? ` Tax came in at ${formatMoney(parsed.taxCents)}.` : ""
+    setMessage(`Found ${parsed.items.length} items.${taxNote} Assign each line to a person.`)
+  }
+
+  const value = useMemo<BillContextValue>(
+    () => ({
+      bill,
+      view,
+      setView,
+      settlement,
+      status,
+      message,
+      previewUrl,
+      pasteOpen,
+      setPasteOpen,
+      pasteText,
+      setPasteText,
+      replaceOpen: pendingText != null,
+      updateItem: (itemId, patch) => {
+        setBill((current) => ({
+          ...current,
+          items: current.items.map((item) => (item.id === itemId ? { ...item, ...patch } : item)),
+        }))
+      },
+      removeItem: (itemId) => {
+        setBill((current) => ({
+          ...current,
+          items: current.items.filter((item) => item.id !== itemId),
+        }))
+      },
+      addItem: () => {
+        setBill((current) => ({
+          ...current,
+          items: [
+            ...current.items,
+            { id: createId(), name: "New item", priceCents: 0, assignees: [] },
+          ],
+        }))
+        setView("list")
+      },
+      toggleAssignee: (itemId, personId) => {
+        setBill((current) => ({
+          ...current,
+          items: current.items.map((item) => {
+            if (item.id !== itemId) return item
+            const hasPerson = item.assignees.includes(personId)
+            return {
+              ...item,
+              assignees: hasPerson
+                ? item.assignees.filter((id) => id !== personId)
+                : [...item.assignees, personId],
+            }
+          }),
+        }))
+      },
+      assignExclusive: (itemId, personId) => {
+        setBill((current) => ({
+          ...current,
+          items: current.items.map((item) =>
+            item.id === itemId ? { ...item, assignees: personId ? [personId] : [] } : item,
+          ),
+        }))
+      },
+      splitEvenly: (itemId) => {
+        setBill((current) => ({
+          ...current,
+          items: current.items.map((item) =>
+            item.id === itemId ? { ...item, assignees: current.people.map((person) => person.id) } : item,
+          ),
+        }))
+      },
+      renamePerson: (personId, name) => {
+        setBill((current) => ({
+          ...current,
+          people: current.people.map((person) => (person.id === personId ? { ...person, name } : person)),
+        }))
+      },
+      addPerson: () => {
+        setBill((current) => ({
+          ...current,
+          people: [
+            ...current.people,
+            {
+              id: createId(),
+              name: `Person ${current.people.length + 1}`,
+              color: nextPersonColor(current.people),
+            },
+          ],
+        }))
+      },
+      removePerson: (personId) => {
+        setBill((current) => ({
+          ...current,
+          people: current.people.filter((person) => person.id !== personId),
+          items: current.items.map((item) => ({
+            ...item,
+            assignees: item.assignees.filter((id) => id !== personId),
+          })),
+        }))
+      },
+      setTaxMode: (mode) => setBill((current) => ({ ...current, taxMode: mode })),
+      setTaxAmountCents: (cents) => setBill((current) => ({ ...current, taxAmountCents: Math.max(0, cents) })),
+      setTaxPercent: (percent) => setBill((current) => ({ ...current, taxPercent: Math.max(0, percent) })),
+      setTipMode: (mode) => setBill((current) => ({ ...current, tipMode: mode })),
+      setTipAmountCents: (cents) => setBill((current) => ({ ...current, tipAmountCents: Math.max(0, cents) })),
+      setTipPercent: (percent) => setBill((current) => ({ ...current, tipPercent: Math.max(0, percent) })),
+      setTipBase: (base) => setBill((current) => ({ ...current, tipBase: base })),
+      readFile: async (file) => {
+        if (file.type === "image/heic" || /\.heic$/i.test(file.name)) {
+          setMessage("This browser can't read HEIC photos. Save a JPG or PNG and try again.")
+          return
+        }
+        if (file.type && !file.type.startsWith("image/")) {
+          setMessage("Choose a photo of the receipt.")
+          return
+        }
+        setStatus("reading")
+        setMessage(null)
+        try {
+          const text = await readReceiptImage(file)
+          setPreviewUrl(URL.createObjectURL(file))
+          setPasteText(text)
+          applyText(text)
+        } catch {
+          setPasteOpen(true)
+          setMessage("Couldn't read that photo. Paste the receipt text instead.")
+        } finally {
+          setStatus("idle")
+        }
+      },
+      applyPastedText: (force = false) => {
+        applyText(pasteText, force)
+        if (parseReceipt(pasteText).items.length > 0) setPasteOpen(false)
+      },
+      confirmReplace: () => {
+        if (pendingText) applyText(pendingText, true)
+        setPendingText(null)
+        setPasteOpen(false)
+      },
+      cancelReplace: () => setPendingText(null),
+      loadSample: () => {
+        setPasteText(SAMPLE_RECEIPT_TEXT)
+        applyText(SAMPLE_RECEIPT_TEXT, true)
+      },
+      reset: () => {
+        setBill(createBill())
+        setView("list")
+        setMessage(null)
+        setPasteText("")
+        setPendingText(null)
+        setPreviewUrl((current) => {
+          if (current) URL.revokeObjectURL(current)
+          return null
+        })
+      },
+    }),
+    [bill, message, pasteOpen, pasteText, pendingText, previewUrl, settlement, status, view],
+  )
+
+  return <BillContext.Provider value={value}>{children}</BillContext.Provider>
+}
+
+export function useBillState() {
+  const context = useContext(BillContext)
+  if (!context) throw new Error("useBillState must be used within BillProvider")
+  return context
+}
