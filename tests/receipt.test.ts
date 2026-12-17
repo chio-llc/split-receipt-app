@@ -55,8 +55,8 @@ describe("settleBill", () => {
   it("splits a shared item and the receipt tax without losing a cent", () => {
     const settlement = settleBill({
       people: [
-        { id: "a", name: "Alex", color: "#000" },
-        { id: "b", name: "Jordan", color: "#111" },
+        { id: "a", name: "Person 1", color: "#000" },
+        { id: "b", name: "Person 2", color: "#111" },
       ],
       items: [
         { id: "1", name: "Burger", priceCents: 1000, assignees: ["a"] },

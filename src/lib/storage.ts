@@ -20,8 +20,8 @@ export function createId(): string {
 export function createBill(): Bill {
   return {
     people: [
-      { id: createId(), name: "Alex", color: PERSON_COLORS[0] },
-      { id: createId(), name: "Jordan", color: PERSON_COLORS[1] },
+      { id: createId(), name: "Person 1", color: PERSON_COLORS[0] },
+      { id: createId(), name: "Person 2", color: PERSON_COLORS[1] },
     ],
     items: [],
     taxMode: "percent",
@@ -49,10 +49,21 @@ export function loadBill(): Bill {
       return createBill()
     }
     const fresh = createBill()
+    const people = parsed.people.length > 0 ? parsed.people : fresh.people
+    const oldDefaults =
+      people.length === 2 &&
+      ((people[0].name === "Alex" && people[1].name === "Jordan") ||
+        (people[0].name === "Jane" && people[1].name === "John"))
+    const renamed = oldDefaults
+      ? [
+          { ...people[0], name: "Person 1" },
+          { ...people[1], name: "Person 2" },
+        ]
+      : people
     return {
       ...fresh,
       ...parsed,
-      people: parsed.people.length > 0 ? parsed.people : fresh.people,
+      people: renamed,
       items: parsed.items.filter(
         (item) =>
           item &&

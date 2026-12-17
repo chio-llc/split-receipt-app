@@ -68,7 +68,7 @@ function SplitReceiptApp() {
     },
     {
       title: "Name everyone",
-      detail: "Alex and Jordan are placeholders. Rename them, or add whoever is splitting this check.",
+      detail: "Person 1 and Person 2 are placeholders. Rename them, or add whoever is splitting this check.",
       summary: namedPeople.map((person) => person.name).join(", ") || "No names yet.",
       body: <PeopleBar />,
       action: {
@@ -234,7 +234,7 @@ function SplitReceiptApp() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Clear this check?</DialogTitle>
-            <DialogDescription>People go back to Alex and Jordan, and every line is removed from this browser.</DialogDescription>
+            <DialogDescription>People go back to Person 1 and Person 2, and every line is removed from this browser.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setResetOpen(false)}>
