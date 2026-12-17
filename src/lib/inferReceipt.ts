@@ -57,24 +57,3 @@ export function expandItemName(name: string, venue: Venue): string {
   return next.replace(/\S+/g, (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
 }
 
-export function contextEmoji(name: string, venue: Venue): { key: string; emoji: string } | null {
-  const normalized = name.toLowerCase()
-  if (/\b(combo|meal|platter|basket)\b/.test(normalized)) {
-    if (venue === "pizza") return { key: "pizza", emoji: "🍕" }
-    if (venue === "sushi") return { key: "sushi", emoji: "🍣" }
-    if (venue === "coffee") return { key: "coffee", emoji: "☕" }
-    if (venue === "bar") return { key: "beer", emoji: "🍺" }
-    return { key: "burger", emoji: "🍔" }
-  }
-  if (venue === "hotel" && /\b(room|night|stay|suite|rate)\b/.test(normalized)) {
-    return { key: "hotel", emoji: "🛏️" }
-  }
-  if (venue === "coffee" && /\b(drink|beverage|regular)\b/.test(normalized)) {
-    return { key: "coffee", emoji: "☕" }
-  }
-  if (venue === "pizza" && normalized === "pizza") return { key: "pizza", emoji: "🍕" }
-  if (/\b(ticket|tickets|admission|day pass)\b/.test(normalized)) {
-    return { key: "ticket", emoji: "🎟️" }
-  }
-  return null
-}

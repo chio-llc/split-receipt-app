@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
 import { allocateCents } from "../src/lib/allocate.ts"
-import { emojiForContext, emojiForName, iconKeyForName, itemMarks } from "../src/lib/itemIcon.ts"
+import { emojiForName, iconKeyForName, itemMarks } from "../src/lib/itemIcon.ts"
 import { parseReceipt, receiptCharges } from "../src/lib/parseReceipt.ts"
 import { SAMPLE_RECEIPT_TEXT } from "../src/lib/sample.ts"
 import { settleBill } from "../src/lib/settle.ts"
@@ -89,8 +89,10 @@ Chk Sand 8.00
       counter.items.map((item) => item.name),
       ["Large Fries", "Chicken Sandwich"],
     )
-    assert.equal(emojiForContext("Combo", "Burger Barn", ["Combo", "Fries"]), "🍔")
-    assert.equal(emojiForContext("King night", "Harbor Inn", ["King night"]), "🛏️")
+    assert.equal(emojiForName("Burger combo"), "🍔")
+    assert.equal(emojiForName("Deluxe king room"), "🛏️")
+    assert.equal(emojiForName("Cheese fries"), "🍟")
+    assert.equal(emojiForName("Mystery fee"), "🍽️")
   })
 })
 
@@ -146,7 +148,8 @@ describe("itemMarks", () => {
     assert.equal(emojiForName("Tea"), "🍵")
     assert.equal(emojiForName("Coke"), "🥤")
     assert.equal(emojiForName("Mango smoothie"), "🍹")
-    assert.equal(emojiForName("Side of slaw"), emojiForName("Side of slaw"))
+    assert.equal(emojiForName("Chicken sandwich"), "🥪")
+    assert.equal(emojiForName("Side of slaw"), "🥗")
     assert.notEqual(emojiForName("Side of slaw"), "🧋")
     const marks = itemMarks(items)
     assert.equal(marks[0].emoji, "🍟")

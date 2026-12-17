@@ -68,7 +68,7 @@ export function CaptureBar() {
         </Button>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        The photo stays on this phone. The restaurant name and the other lines expand short names and pick the icon.
+        The photo stays on this phone. A short name can expand from the restaurant. The icon comes from the line title.
       </p>
       {message && <p className="mt-2 text-sm text-muted-foreground">{message}</p>}
     </section>

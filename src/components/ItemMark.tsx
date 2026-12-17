@@ -22,10 +22,10 @@ export function ItemMark({
   items: ReceiptItem[]
   size?: "sm" | "md"
 }) {
-  const { updateItem, bill } = useBillState()
+  const { updateItem } = useBillState()
   const [open, setOpen] = useState(false)
   const [shapeOpen, setShapeOpen] = useState(false)
-  const mark = itemMarks(items, bill.place).find((entry) => entry.id === item.id)
+  const mark = itemMarks(items).find((entry) => entry.id === item.id)
   const emoji = mark?.emoji ?? emojiForName(item.name)
   const label = mark?.colorName
     ? `Change icon for ${item.name || "item"}, ${mark.colorName} dot`
