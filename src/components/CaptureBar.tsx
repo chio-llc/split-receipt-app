@@ -5,7 +5,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 export function CaptureBar() {
-  const { status, message, previewUrl, readFile, setPasteOpen, addItem, loadSample, bill } = useBillState()
+  const { status, message, previewUrl, readFile, setPasteOpen, addItem, bill } = useBillState()
   const empty = bill.items.length === 0
 
   return (
@@ -47,9 +47,6 @@ export function CaptureBar() {
         <Button type="button" size="sm" variant="outline" onClick={addItem}>
           <Plus />
           Add a line
-        </Button>
-        <Button type="button" size="sm" variant="secondary" onClick={loadSample}>
-          Try the diner check
         </Button>
       </div>
       {message && <p className="mt-3 text-sm text-muted-foreground">{message}</p>}

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
 import { allocateCents } from "../src/lib/allocate.ts"
-import { parseReceipt } from "../src/lib/parseReceipt.ts"
+import { parseReceipt, receiptCharges } from "../src/lib/parseReceipt.ts"
 import { SAMPLE_RECEIPT_TEXT } from "../src/lib/sample.ts"
 import { settleBill } from "../src/lib/settle.ts"
 
@@ -16,6 +16,14 @@ describe("parseReceipt", () => {
     assert.equal(parsed.items.reduce((sum, item) => sum + item.priceCents, 0), 2775)
     assert.equal(parsed.taxCents, 222)
     assert.equal(parsed.tipCents, 500)
+    assert.deepEqual(receiptCharges(parsed), {
+      taxMode: "amount",
+      taxAmountCents: 222,
+      taxPercent: 0,
+      tipMode: "amount",
+      tipAmountCents: 500,
+      tipPercent: 0,
+    })
     assert.equal(parsed.subtotalCents, 2775)
     assert.equal(parsed.totalCents, 3497)
   })
@@ -42,6 +50,23 @@ Subtotal 10.00
 `)
     assert.equal(parsed.items[1].priceCents, -200)
     assert.equal(parsed.subtotalCents, 1000)
+  })
+
+  it("leaves tax and tip at zero when the receipt does not list them", () => {
+    const parsed = parseReceipt(`Burger 14.00
+Fries 4.50
+Total 18.50
+`)
+    assert.equal(parsed.taxCents, null)
+    assert.equal(parsed.tipCents, null)
+    assert.deepEqual(receiptCharges(parsed), {
+      taxMode: "percent",
+      taxAmountCents: 0,
+      taxPercent: 0,
+      tipMode: "percent",
+      tipAmountCents: 0,
+      tipPercent: 0,
+    })
   })
 })
 

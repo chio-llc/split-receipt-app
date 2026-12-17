@@ -110,3 +110,14 @@ export function parseReceipt(text: string): ParsedReceipt {
 
   return { items, taxCents, tipCents, subtotalCents, totalCents }
 }
+
+export function receiptCharges(parsed: ParsedReceipt) {
+  return {
+    taxMode: parsed.taxCents != null ? ("amount" as const) : ("percent" as const),
+    taxAmountCents: parsed.taxCents ?? 0,
+    taxPercent: 0,
+    tipMode: parsed.tipCents != null ? ("amount" as const) : ("percent" as const),
+    tipAmountCents: parsed.tipCents ?? 0,
+    tipPercent: 0,
+  }
+}

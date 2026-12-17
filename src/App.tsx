@@ -62,7 +62,7 @@ function SplitReceiptApp() {
   const steps: GuideStep[] = [
     {
       title: "Add the receipt",
-      detail: "Start with a photo, pasted text, one line you type, or the diner example. Nothing else is on screen until the lines are in.",
+      detail: "Start with a photo, pasted text, or one line you type. Nothing else is on screen until the lines are in.",
       summary: `${itemCount} ${itemCount === 1 ? "line" : "lines"} on this check.`,
       body: <CaptureBar />,
     },
@@ -79,7 +79,7 @@ function SplitReceiptApp() {
     },
     {
       title: "Set tax and tip",
-      detail: "Use the numbers from the receipt, or a tip percent. Zero is fine if nobody is adding either.",
+      detail: "Amounts from the receipt are filled in here. If the receipt had no tax or tip, these stay at $0.00.",
       summary: `Tax ${formatMoney(state.settlement.taxCents)} · Tip ${formatMoney(state.settlement.tipCents)}.`,
       body: <TaxTipBar />,
       action: {

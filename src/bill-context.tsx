@@ -1,9 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
 import { formatMoney } from "@/lib/money"
-import { parseReceipt } from "@/lib/parseReceipt"
+import { parseReceipt, receiptCharges } from "@/lib/parseReceipt"
 import { readReceiptImage } from "@/lib/ocr"
-import { SAMPLE_RECEIPT_TEXT } from "@/lib/sample"
 import { settleBill, type Settlement } from "@/lib/settle"
 import { createBill, createId, loadBill, nextPersonColor, saveBill } from "@/lib/storage"
 import type { Bill, ParsedReceipt, ViewMode } from "@/types"
@@ -41,7 +40,6 @@ type BillContextValue = {
   applyPastedText: (force?: boolean) => void
   confirmReplace: () => void
   cancelReplace: () => void
-  loadSample: () => void
   reset: () => void
 }
 
@@ -56,10 +54,7 @@ function commitParsed(parsed: ParsedReceipt, current: Bill): Bill {
       priceCents: item.priceCents,
       assignees: [],
     })),
-    taxMode: parsed.taxCents != null ? "amount" : current.taxMode,
-    taxAmountCents: parsed.taxCents ?? current.taxAmountCents,
-    tipMode: parsed.tipCents != null ? "amount" : current.tipMode,
-    tipAmountCents: parsed.tipCents ?? current.tipAmountCents,
+    ...receiptCharges(parsed),
   }
 }
 
@@ -101,8 +96,11 @@ export function BillProvider({ children }: { children: ReactNode }) {
     }
     setBill((current) => commitParsed(parsed, current))
     setView("list")
-    const taxNote = parsed.taxCents != null ? ` Tax came in at ${formatMoney(parsed.taxCents)}.` : ""
-    setMessage(`Found ${parsed.items.length} items.${taxNote} Assign each line to a person.`)
+    const taxNote =
+      parsed.taxCents != null ? `Tax ${formatMoney(parsed.taxCents)}.` : "Tax left at $0.00."
+    const tipNote =
+      parsed.tipCents != null ? `Tip ${formatMoney(parsed.tipCents)}.` : "Tip left at $0.00."
+    setMessage(`Found ${parsed.items.length} items. ${taxNote} ${tipNote}`)
   }
 
   const value = useMemo<BillContextValue>(
@@ -241,10 +239,6 @@ export function BillProvider({ children }: { children: ReactNode }) {
         setPasteOpen(false)
       },
       cancelReplace: () => setPendingText(null),
-      loadSample: () => {
-        setPasteText(SAMPLE_RECEIPT_TEXT)
-        applyText(SAMPLE_RECEIPT_TEXT, true)
-      },
       reset: () => {
         setBill(createBill())
         setView("list")

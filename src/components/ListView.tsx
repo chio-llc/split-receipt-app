@@ -37,7 +37,7 @@ export function ListView() {
   if (bill.items.length === 0) {
     return (
       <p className="panel border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
-        No lines yet. Add a photo, paste the check, or try the diner example.
+        No lines yet. Add a photo, paste the check, or add a line.
       </p>
     )
   }
