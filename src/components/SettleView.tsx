@@ -57,9 +57,9 @@ export function SettleView() {
         {settlement.people.map((row) => {
           const person = bill.people.find((candidate) => candidate.id === row.id)
           return (
-            <li key={row.id} className="rounded-2xl border bg-card p-4" style={{ borderTopColor: person?.color, borderTopWidth: 4 }}>
+            <li key={row.id} className="panel p-5" style={{ borderTopColor: person?.color, borderTopWidth: 4 }}>
               <p className="text-sm text-muted-foreground">{person?.name || "Unnamed"}</p>
-              <p className="mt-1 text-3xl font-semibold tabular-nums">{formatMoney(row.totalCents)}</p>
+              <p className="mt-1 font-heading text-4xl tabular-nums tracking-tight">{formatMoney(row.totalCents)}</p>
               <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
                 <div>
                   <dt className="text-muted-foreground">Items</dt>

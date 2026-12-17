@@ -100,7 +100,7 @@ function Column({
     <section
       ref={setNodeRef}
       className={cn(
-        "flex w-72 shrink-0 flex-col rounded-2xl border bg-card",
+        "panel flex w-72 shrink-0 flex-col",
         isOver && "ring-2 ring-primary",
       )}
       style={accent ? { borderTopColor: accent, borderTopWidth: 4 } : undefined}

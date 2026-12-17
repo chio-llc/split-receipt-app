@@ -37,30 +37,34 @@ function SplitReceiptApp() {
     state.settlement.unassignedTipCents
 
   return (
-    <div className="min-h-svh bg-[linear-gradient(180deg,oklch(0.97_0.018_90),oklch(0.93_0.03_80))] text-foreground">
-      <header className="border-b bg-card/80">
+    <div className="min-h-svh bg-[radial-gradient(900px_420px_at_0%_-10%,oklch(0.93_0.03_70),transparent_55%),radial-gradient(700px_380px_at_100%_0%,oklch(0.94_0.025_40),transparent_50%),oklch(0.965_0.01_85)] text-foreground">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#241c18]/95 text-[#f6f1ea] backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
           <div className="min-w-0 flex-1">
-            <p className="font-serif text-2xl tracking-tight" style={{ fontFamily: "Palatino, Georgia, serif" }}>
-              Split Receipt
-            </p>
-            <p className="text-sm text-muted-foreground">Assign the lines. Tax and tip follow the food.</p>
+            <p className="text-[11px] font-medium tracking-[0.22em] text-[#e4cbb8] uppercase">Split the check</p>
+            <h1 className="font-heading text-3xl leading-none tracking-tight">Split Receipt</h1>
           </div>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setResetOpen(true)}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="text-[#f6f1ea] hover:bg-white/10 hover:text-white"
+            onClick={() => setResetOpen(true)}
+          >
             <RotateCcw />
             Start over
           </Button>
-          <DonateButton />
+          <DonateButton className="bg-white text-[#241c18] hover:bg-white/90" />
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 pb-28">
+      <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 pb-32">
         <CaptureBar />
         <PeopleBar />
         <TaxTipBar />
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex rounded-xl bg-card p-1 ring-1 ring-foreground/10" role="tablist" aria-label="Receipt views">
+          <div className="flex rounded-full bg-white/80 p-1 shadow-[0_10px_30px_-18px_rgba(40,24,12,0.8)] ring-1 ring-black/5" role="tablist" aria-label="Receipt views">
             {VIEWS.map((entry) => {
               const Icon = entry.icon
               const selected = state.view === entry.id
@@ -100,8 +104,8 @@ function SplitReceiptApp() {
       </main>
 
       {state.bill.items.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl gap-4 overflow-x-auto px-4 py-3">
+        <div className="fixed inset-x-0 bottom-4 z-20 px-4">
+          <div className="mx-auto flex max-w-6xl gap-5 overflow-x-auto rounded-3xl border border-white/70 bg-white/90 px-5 py-3 shadow-[0_18px_50px_-24px_rgba(40,24,12,0.65)] backdrop-blur">
             {state.settlement.people.map((row) => {
               const person = state.bill.people.find((candidate) => candidate.id === row.id)
               return (

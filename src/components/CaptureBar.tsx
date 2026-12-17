@@ -11,13 +11,13 @@ export function CaptureBar() {
   return (
     <section
       className={cn(
-        "rounded-2xl border bg-card p-4",
+        "panel p-5",
         empty && "bg-[radial-gradient(circle_at_12px_0,transparent_10px,var(--card)_11px)] bg-size-[24px_12px] bg-position-[0_0] pt-6",
       )}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="max-w-xl">
-          <h2 className="font-medium">{empty ? "Start from the receipt" : "Receipt"}</h2>
+          <h2 className="font-heading text-2xl tracking-tight">{empty ? "Start from the receipt" : "Receipt"}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {empty
               ? "Add a photo of an itemized check, paste the text, or open the diner example. Prices stay in this browser."

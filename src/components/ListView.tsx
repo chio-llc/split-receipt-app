@@ -36,7 +36,7 @@ export function ListView() {
 
   if (bill.items.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed bg-card px-4 py-8 text-center text-sm text-muted-foreground">
+      <p className="panel border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
         No lines yet. Add a photo, paste the check, or try the diner example.
       </p>
     )
@@ -49,7 +49,7 @@ export function ListView() {
         return (
           <li
             key={item.id}
-            className="flex flex-col gap-2 rounded-2xl border bg-card p-3"
+            className="panel flex flex-col gap-3 p-4"
             style={unassigned ? { boxShadow: "inset 3px 0 0 #b45309" } : undefined}
           >
             <div className="flex items-center gap-2">

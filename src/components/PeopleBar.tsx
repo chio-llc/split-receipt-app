@@ -20,7 +20,7 @@ export function PeopleBar() {
         {bill.people.map((person) => (
           <div
             key={person.id}
-            className="flex min-w-40 items-center gap-1 rounded-xl border bg-card p-1.5"
+            className="panel flex min-w-44 items-center gap-1 px-2 py-1.5"
             style={{ borderTopColor: person.color, borderTopWidth: 3 }}
           >
             <Input
