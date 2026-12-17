@@ -33,34 +33,16 @@ const VIEWS: { id: ViewMode; label: string; icon: typeof List }[] = [
 function SplitReceiptApp() {
   const state = useBillState()
   const [resetOpen, setResetOpen] = useState(false)
-  const saved = state.bill.items.length > 0
-  const [active, setActive] = useState(saved ? 3 : 1)
-  const [reached, setReached] = useState(saved ? 5 : 1)
 
-  const goNext = (step: number) => {
-    const next = Math.min(step + 1, 5)
-    setActive(next)
-    setReached((current) => Math.max(current, next))
-  }
-
-  const names = state.bill.people.map((person) => person.name || "Unnamed").join(", ")
-  const unassigned = state.bill.items.filter((item) => item.assignees.length === 0).length
   const steps: GuideStep[] = [
     {
       title: "Who is splitting",
-      detail: "Start with the people at the table. You can rename them or add more.",
-      summary: names || "No one yet",
+      detail: "Name the people. Add more if the table is bigger.",
       body: <PeopleBar />,
-      action: {
-        label: "Next: add the lines",
-        disabled: state.bill.people.length === 0,
-        onClick: () => goNext(1),
-      },
     },
     {
       title: "Add the lines",
-      detail: "Type a name and a price. Take or upload a photo only if you already have the receipt.",
-      summary: state.bill.items.length === 1 ? "1 line" : `${state.bill.items.length} lines`,
+      detail: "Type a name and a price. A photo is optional.",
       body: (
         <div className="flex flex-col gap-4">
           <div className="hidden sm:block">
@@ -69,16 +51,10 @@ function SplitReceiptApp() {
           <CaptureBar />
         </div>
       ),
-      action: {
-        label: "Next: assign each line",
-        disabled: state.bill.items.length === 0,
-        onClick: () => goNext(2),
-      },
     },
     {
       title: "Assign each line",
       detail: "Drag a card onto a person, or tap the names on the card. Hold a card on a phone.",
-      summary: unassigned === 0 ? "Every line has a person" : `${unassigned} still unassigned`,
       body: (
         <div className="flex flex-col gap-4">
           <div className="flex w-full max-w-xs rounded-full bg-white/80 p-1 ring-1 ring-black/5" role="tablist" aria-label="Receipt views">
@@ -106,19 +82,15 @@ function SplitReceiptApp() {
           {state.view === "list" && <ListView />}
         </div>
       ),
-      action: { label: "Next: tax and tip", onClick: () => goNext(3) },
     },
     {
       title: "Tax and tip",
-      detail: "These fill in from a receipt when it lists them. Otherwise they stay at zero until you type them.",
-      summary: `Tax ${formatMoney(state.settlement.taxCents)} · Tip ${formatMoney(state.settlement.tipCents)}`,
+      detail: `These fill in from a receipt when it lists them. Right now tax is ${formatMoney(state.settlement.taxCents)} and tip is ${formatMoney(state.settlement.tipCents)}.`,
       body: <TaxTipBar />,
-      action: { label: "Next: finish", onClick: () => goNext(4) },
     },
     {
       title: "This tool is free",
       detail: "If the split saved you the math, a donation keeps the page online.",
-      summary: "Donate any time",
       body: <DonateButton className="bg-[#241c18] text-white hover:bg-[#241c18]/90" />,
     },
   ]
@@ -145,13 +117,13 @@ function SplitReceiptApp() {
         </div>
       </header>
 
-      <main className={`mx-auto flex max-w-6xl flex-col gap-4 px-3 py-4 sm:px-4 ${active === 2 || active === 3 ? "pb-28 sm:pb-10" : "pb-10"}`}>
+      <main className="mx-auto flex max-w-6xl flex-col gap-4 px-3 py-4 pb-28 sm:px-4 sm:pb-10">
         <p className="max-w-xl text-sm text-muted-foreground">
-          Five short steps. Finished ones stay collapsed, and Edit opens one again.
+          Work down the page. Every step stays open, so you can fix a name or add a line without going back.
           {state.message ? ` ${state.message}` : ""}
         </p>
         <InstallHint />
-        <StepList steps={steps} active={active} reached={reached} onEdit={setActive} />
+        <StepList steps={steps} />
         <footer className="pt-2 text-xs text-muted-foreground">
           Share this tool:{" "}
           <a className="underline underline-offset-2" href={site.shareUrl}>
@@ -159,11 +131,9 @@ function SplitReceiptApp() {
           </a>
         </footer>
       </main>
-      {(active === 2 || active === 3) && (
-        <div className="sm:hidden">
-          <LineComposer />
-        </div>
-      )}
+      <div className="sm:hidden">
+        <LineComposer />
+      </div>
 
       <Dialog open={state.pasteOpen} onOpenChange={state.setPasteOpen}>
         <DialogContent className="sm:max-w-lg">
@@ -222,8 +192,6 @@ function SplitReceiptApp() {
               variant="destructive"
               onClick={() => {
                 state.reset()
-                setActive(1)
-                setReached(1)
                 setResetOpen(false)
               }}
             >
