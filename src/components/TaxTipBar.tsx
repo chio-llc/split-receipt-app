@@ -44,7 +44,7 @@ export function TaxTipBar() {
   const { bill, settlement } = billState
 
   return (
-    <section className="panel grid gap-4 p-4 sm:grid-cols-2">
+    <section className="grid gap-4 sm:grid-cols-2">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-sm font-medium">Tax</h2>

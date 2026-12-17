@@ -47,9 +47,37 @@ GitHub's free plan serves Pages sites from **public** repositories. This project
 
 For this repository that link is https://chio-llc.github.io/split-receipt-app/.
 
-## Donate button
+## Donations
 
-The header button opens the URL in `donateUrl` inside `src/config.ts`. It currently points at GitHub Sponsors for `chio-llc`. Change that one line for Ko-fi, PayPal, or another page, then push to `main`. If GitHub says Sponsors is not set up, enable it in the account's Sponsors settings.
+The header **Donate** button reads `src/config.ts`. Card numbers, Apple Pay, and Google Pay are handled on PayPal’s or Stripe’s site. This app only stores the link.
+
+Until `paypalUrl` and `cardUrl` are filled in, the button opens GitHub Sponsors. After you paste a second https link, the button opens a menu with each choice.
+
+### PayPal (free to create)
+
+PayPal charges a fee on each gift and no monthly fee. Check the current rate in your PayPal account.
+
+1. Open [PayPal Donate buttons](https://www.paypal.com/donate/buttons) or [PayPal.Me](https://www.paypal.com/paypalme).
+2. Create a Donate button, or claim a `paypal.me` name.
+3. Copy the `https://` link.
+4. Paste it into `paypalUrl` in `src/config.ts`.
+5. Push to `main` and publish the Pages build again.
+
+### Card, Apple Pay, and Google Pay (Stripe Payment Link)
+
+One Stripe link covers credit and debit cards, Apple Pay, and Google Pay. Stripe is free to open, has no monthly fee, and charges a fee on each successful gift (about 2.9% + 30¢ for US cards). Apple Pay and Google Pay use that same card rate. Google Pay is the phone wallet, not a Google Play app.
+
+1. Create an account at [Stripe](https://dashboard.stripe.com/register).
+2. In **Settings → Payment methods**, turn on Cards, Apple Pay, and Google Pay.
+3. Create a **Payment Link**. Choose **Customers choose what to pay** so people can pick the amount.
+4. Copy the `https://buy.stripe.com/...` link into `cardUrl`.
+5. Push to `main` and publish the Pages build again.
+
+Stripe hosts the checkout, so Apple Pay works on that page without a domain file in this repository.
+
+### GitHub Sponsors
+
+`githubUrl` can stay as a free extra. GitHub does not take a percentage. Turn it on at [GitHub Sponsors](https://github.com/sponsors) if the account does not have it yet. Set the string to `""` to hide it.
 
 ## Run it locally
 

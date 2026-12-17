@@ -46,7 +46,7 @@ function DragCard({
       <div className="flex items-start gap-1">
         <button
           type="button"
-          className="mt-0.5 cursor-grab rounded-md p-1 text-muted-foreground active:cursor-grabbing"
+          className="mt-0.5 flex size-11 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground active:cursor-grabbing"
           aria-label={`Drag ${item.name}`}
           {...listeners}
           {...attributes}
@@ -100,7 +100,7 @@ function Column({
     <section
       ref={setNodeRef}
       className={cn(
-        "panel flex w-72 shrink-0 flex-col",
+        "panel flex w-[min(18rem,82vw)] shrink-0 snap-start flex-col",
         isOver && "ring-2 ring-primary",
       )}
       style={accent ? { borderTopColor: accent, borderTopWidth: 4 } : undefined}
@@ -156,7 +156,8 @@ export function BoardView() {
       onDragEnd={onDragEnd}
       onDragCancel={() => setActiveDragId(null)}
     >
-      <div className="flex gap-3 overflow-x-auto pb-2">
+      <p className="text-xs text-muted-foreground sm:hidden">Swipe sideways. Each person has a column.</p>
+      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
         <Column
           id="pool"
           title="Not assigned"

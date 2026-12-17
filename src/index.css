@@ -127,10 +127,24 @@
     }
   html {
     @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    }
+  [data-slot="input"],
+  select,
+  textarea {
+    min-height: 2.75rem;
+    font-size: 16px;
     }
   [data-slot="input"] {
-    height: 2.25rem;
+    height: 2.75rem;
     background: oklch(0.995 0.003 90);
+    }
+}
+
+@media (max-width: 640px) {
+  [data-slot="button"] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
     }
 }
 

@@ -15,7 +15,7 @@ function PriceField({ cents, onChange, label }: { cents: number; onChange: (cent
     <Input
       aria-label={label}
       inputMode="decimal"
-      className="w-24 tabular-nums"
+      className="w-28 shrink-0 tabular-nums"
       value={focused ? text : (cents / 100).toFixed(2)}
       onFocus={() => {
         setFocused(true)
@@ -52,9 +52,10 @@ export function ListView() {
             className="panel flex flex-col gap-3 p-4"
             style={unassigned ? { boxShadow: "inset 3px 0 0 #b45309" } : undefined}
           >
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Input
                 aria-label={`Item name, currently ${item.name}`}
+                className="min-w-0 flex-1 basis-40"
                 value={item.name}
                 onChange={(event) => updateItem(item.id, { name: event.target.value })}
               />

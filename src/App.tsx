@@ -1,5 +1,5 @@
 import { Columns3, List, ReceiptText, RotateCcw } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { BillProvider, useBillState } from "@/bill-context"
 import { BoardView } from "@/components/BoardView"
@@ -8,6 +8,7 @@ import { DonateButton } from "@/components/DonateButton"
 import { ListView } from "@/components/ListView"
 import { PeopleBar } from "@/components/PeopleBar"
 import { SettleView } from "@/components/SettleView"
+import { StepList, type GuideStep } from "@/components/StepList"
 import { TaxTipBar } from "@/components/TaxTipBar"
 import { Button } from "@/components/ui/button"
 import {
@@ -31,40 +32,73 @@ const VIEWS: { id: ViewMode; label: string; icon: typeof List }[] = [
 function SplitReceiptApp() {
   const state = useBillState()
   const [resetOpen, setResetOpen] = useState(false)
+  const itemCount = state.bill.items.length
+  const [reached, setReached] = useState(() => (itemCount > 0 ? 4 : 1))
+  const [active, setActive] = useState(() => (itemCount > 0 ? 4 : 1))
+  const previousCount = useRef(itemCount)
   const unassigned =
     state.settlement.unassignedItemCents +
     state.settlement.unassignedTaxCents +
     state.settlement.unassignedTipCents
+  const namedPeople = state.bill.people.filter((person) => person.name.trim().length > 0)
+  const assignedCount = state.bill.items.filter((item) => item.assignees.length > 0).length
 
-  return (
-    <div className="min-h-svh bg-[radial-gradient(900px_420px_at_0%_-10%,oklch(0.93_0.03_70),transparent_55%),radial-gradient(700px_380px_at_100%_0%,oklch(0.94_0.025_40),transparent_50%),oklch(0.965_0.01_85)] text-foreground">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#241c18]/95 text-[#f6f1ea] backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium tracking-[0.22em] text-[#e4cbb8] uppercase">Split the check</p>
-            <h1 className="font-heading text-3xl leading-none tracking-tight">Split Receipt</h1>
-          </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-[#f6f1ea] hover:bg-white/10 hover:text-white"
-            onClick={() => setResetOpen(true)}
-          >
-            <RotateCcw />
-            Start over
-          </Button>
-          <DonateButton className="bg-white text-[#241c18] hover:bg-white/90" />
-        </div>
-      </header>
+  useEffect(() => {
+    if (itemCount === 0) {
+      setReached(1)
+      setActive(1)
+    } else if (previousCount.current === 0) {
+      setReached((current) => Math.max(current, 2))
+      setActive(2)
+    }
+    previousCount.current = itemCount
+  }, [itemCount])
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 pb-32">
-        <CaptureBar />
-        <PeopleBar />
-        <TaxTipBar />
+  const openStep = (step: number) => {
+    setReached((current) => Math.max(current, step))
+    setActive(step)
+  }
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex rounded-full bg-white/80 p-1 shadow-[0_10px_30px_-18px_rgba(40,24,12,0.8)] ring-1 ring-black/5" role="tablist" aria-label="Receipt views">
+  const steps: GuideStep[] = [
+    {
+      title: "Add the receipt",
+      detail: "Start with a photo, pasted text, one line you type, or the diner example. Nothing else is on screen until the lines are in.",
+      summary: `${itemCount} ${itemCount === 1 ? "line" : "lines"} on this check.`,
+      body: <CaptureBar />,
+    },
+    {
+      title: "Name everyone",
+      detail: "Alex and Jordan are placeholders. Rename them, or add whoever is splitting this check.",
+      summary: namedPeople.map((person) => person.name).join(", ") || "No names yet.",
+      body: <PeopleBar />,
+      action: {
+        label: "These names are right",
+        disabled: namedPeople.length === 0,
+        onClick: () => openStep(3),
+      },
+    },
+    {
+      title: "Set tax and tip",
+      detail: "Use the numbers from the receipt, or a tip percent. Zero is fine if nobody is adding either.",
+      summary: `Tax ${formatMoney(state.settlement.taxCents)} · Tip ${formatMoney(state.settlement.tipCents)}.`,
+      body: <TaxTipBar />,
+      action: {
+        label: "Continue to the lines",
+        onClick: () => openStep(4),
+      },
+    },
+    {
+      title: "Assign each line",
+      detail:
+        state.view === "list"
+          ? "Tap a name on a line. Tap it again to share that line."
+          : state.view === "board"
+            ? "Drag a line onto a person, or split it evenly."
+            : "This is what each person pays. Copy it into a text.",
+      summary: `${assignedCount} of ${itemCount} ${itemCount === 1 ? "line" : "lines"} assigned.`,
+      body: (
+        <div className="flex flex-col gap-4">
+          <div className="flex w-full rounded-full bg-white/80 p-1 shadow-[0_10px_30px_-18px_rgba(40,24,12,0.8)] ring-1 ring-black/5 sm:w-auto" role="tablist" aria-label="Receipt views">
             {VIEWS.map((entry) => {
               const Icon = entry.icon
               const selected = state.view === entry.id
@@ -76,6 +110,7 @@ function SplitReceiptApp() {
                   aria-selected={selected}
                   size="sm"
                   variant={selected ? "default" : "ghost"}
+                  className="flex-1 sm:flex-none"
                   onClick={() => state.setView(entry.id)}
                 >
                   <Icon />
@@ -84,16 +119,42 @@ function SplitReceiptApp() {
               )
             })}
           </div>
-          <p className="text-xs text-muted-foreground">
-            {state.view === "list" && "Tap a name on a line. Tap again to share it."}
-            {state.view === "board" && "Drag a line onto a person, or split it evenly."}
-            {state.view === "settle" && "What each person pays, ready to copy."}
-          </p>
+          {state.view === "list" && <ListView />}
+          {state.view === "board" && <BoardView />}
+          {state.view === "settle" && <SettleView />}
         </div>
+      ),
+    },
+  ]
 
-        {state.view === "list" && <ListView />}
-        {state.view === "board" && <BoardView />}
-        {state.view === "settle" && <SettleView />}
+  return (
+    <div className="min-h-svh bg-[radial-gradient(900px_420px_at_0%_-10%,oklch(0.93_0.03_70),transparent_55%),radial-gradient(700px_380px_at_100%_0%,oklch(0.94_0.025_40),transparent_50%),oklch(0.965_0.01_85)] text-foreground">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#241c18]/95 text-[#f6f1ea] backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-medium tracking-[0.22em] text-[#e4cbb8] uppercase">Split the check</p>
+            <h1 className="font-heading text-2xl leading-none tracking-tight sm:text-3xl">Split Receipt</h1>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="min-h-11 border border-white/25 text-[#f6f1ea] hover:bg-white/10 hover:text-white"
+            onClick={() => setResetOpen(true)}
+          >
+            <RotateCcw />
+            Start over
+          </Button>
+          <DonateButton className="bg-white text-[#241c18] hover:bg-white/90" />
+        </div>
+      </header>
+
+      <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 pb-32">
+        <p className="max-w-xl text-sm text-muted-foreground">
+          Four steps. Only the current one is open, and the next appears when you finish this one.
+          {state.message ? ` ${state.message}` : ""}
+        </p>
+        <StepList steps={steps} active={active} reached={reached} onEdit={setActive} />
 
         <footer className="pt-4 text-xs text-muted-foreground">
           Share this tool:{" "}
@@ -103,8 +164,8 @@ function SplitReceiptApp() {
         </footer>
       </main>
 
-      {state.bill.items.length > 0 && (
-        <div className="fixed inset-x-0 bottom-4 z-20 px-4">
+      {active === 4 && state.bill.items.length > 0 && (
+        <div className="fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 px-3">
           <div className="mx-auto flex max-w-6xl gap-5 overflow-x-auto rounded-3xl border border-white/70 bg-white/90 px-5 py-3 shadow-[0_18px_50px_-24px_rgba(40,24,12,0.65)] backdrop-blur">
             {state.settlement.people.map((row) => {
               const person = state.bill.people.find((candidate) => candidate.id === row.id)

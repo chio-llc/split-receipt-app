@@ -9,18 +9,17 @@ export function PeopleBar() {
 
   return (
     <section className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-medium">People</h2>
+      <div className="flex items-center justify-end gap-2">
         <Button type="button" size="sm" variant="outline" onClick={addPerson}>
           <Plus />
           Add person
         </Button>
       </div>
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {bill.people.map((person) => (
           <div
             key={person.id}
-            className="panel flex min-w-44 items-center gap-1 px-2 py-1.5"
+            className="panel flex w-full items-center gap-1 px-2 py-1.5 sm:w-auto sm:min-w-44"
             style={{ borderTopColor: person.color, borderTopWidth: 3 }}
           >
             <Input
@@ -69,7 +68,7 @@ export function PersonChips({
             key={person.id}
             type="button"
             aria-pressed={selected}
-            className="rounded-full border px-2 py-0.5 text-xs font-medium"
+            className="min-h-11 rounded-full border px-3 py-2 text-sm font-medium"
             style={
               selected
                 ? { background: person.color, borderColor: person.color, color: "#fff" }
