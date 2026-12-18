@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import { useBillState } from "@/bill-context"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { emojiForName } from "@/lib/itemIcon"
 import { parseMoneyInput } from "@/lib/money"
 
 export function LineComposer() {
@@ -34,6 +35,13 @@ export function LineComposer() {
       }}
     >
       <div className="mx-auto flex max-w-6xl items-center gap-2">
+        <span
+          className="flex size-11 shrink-0 items-center justify-center text-2xl"
+          style={{ fontFamily: '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif' }}
+          aria-hidden="true"
+        >
+          {name.trim() ? emojiForName(name) : ""}
+        </span>
         <Input
           ref={nameRef}
           aria-label="Line name"

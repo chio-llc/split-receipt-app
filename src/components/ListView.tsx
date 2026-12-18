@@ -38,7 +38,7 @@ export function ListView() {
                 aria-label={`Item name, currently ${item.name}`}
                 className="min-w-0 flex-1 basis-40"
                 value={item.name}
-                onChange={(event) => updateItem(item.id, { name: event.target.value })}
+                onChange={(event) => updateItem(item.id, { name: event.target.value, emoji: null })}
               />
               <MoneyField
                 cents={item.priceCents}

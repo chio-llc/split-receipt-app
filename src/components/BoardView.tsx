@@ -70,7 +70,7 @@ function DragCard({
             aria-label={`Item name, currently ${item.name}`}
             value={item.name}
             onPointerDown={keepControl}
-            onChange={(event) => updateItem(item.id, { name: event.target.value })}
+            onChange={(event) => updateItem(item.id, { name: event.target.value, emoji: null })}
           />
           <div className="flex items-center justify-between gap-2">
             <MoneyField

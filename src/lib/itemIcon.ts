@@ -1,3 +1,4 @@
+import { emojiForKeyword } from "@/lib/emojiCatalog"
 import type { ReceiptItem } from "@/types"
 
 const MARKER_COLORS = [
@@ -304,6 +305,8 @@ export function iconForName(name: string): { key: string; emoji: string } {
   const normalized = normalize(name)
   const match = PHRASE_MATCHES.find((entry) => new RegExp(`\\b${entry.phrase}\\b`).test(normalized))
   if (match) return { key: match.key, emoji: match.emoji }
+  const fromCatalog = emojiForKeyword(normalized)
+  if (fromCatalog) return { key: `emoji:${fromCatalog}`, emoji: fromCatalog }
   const emoji = ICON_CHOICES[hashName(normalized || "item") % ICON_CHOICES.length]
   return { key: `other:${emoji}`, emoji }
 }
