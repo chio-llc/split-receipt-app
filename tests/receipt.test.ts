@@ -4,6 +4,7 @@ import { describe, it } from "node:test"
 import { allocateCents } from "../src/lib/allocate.ts"
 import { emojiForName, iconKeyForName, itemMarks } from "../src/lib/itemIcon.ts"
 import { parseReceipt, receiptCharges } from "../src/lib/parseReceipt.ts"
+import { decodeBill, encodeBill } from "../src/lib/shareBill.ts"
 import { SAMPLE_RECEIPT_TEXT } from "../src/lib/sample.ts"
 import { settleBill } from "../src/lib/settle.ts"
 
@@ -95,6 +96,28 @@ Chk Sand 8.00
     assert.equal(emojiForName("Mystery fee"), emojiForName("Mystery fee"))
     assert.ok(emojiForName("Mystery fee").length > 0)
     assert.ok(emojiForName("Airport shuttle").length > 0)
+  })
+})
+
+describe("shareBill", () => {
+  it("round-trips people, lines, and tax through a link payload", () => {
+    const bill = {
+      people: [{ id: "a", name: "Person 1", color: "#b42318" }],
+      items: [{ id: "1", name: "Dumpling", priceCents: 800, assignees: ["a"], emoji: "🥟", marker: null }],
+      taxMode: "amount" as const,
+      taxAmountCents: 64,
+      taxPercent: 0,
+      tipMode: "percent" as const,
+      tipAmountCents: 0,
+      tipPercent: 18,
+      tipBase: "subtotal" as const,
+      place: "Joe's",
+    }
+    const decoded = decodeBill(encodeBill(bill))
+    assert.equal(decoded?.items[0].name, "Dumpling")
+    assert.equal(decoded?.items[0].emoji, "🥟")
+    assert.equal(decoded?.taxAmountCents, 64)
+    assert.equal(decoded?.place, "Joe's")
   })
 })
 

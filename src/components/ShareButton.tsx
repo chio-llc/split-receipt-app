@@ -3,28 +3,30 @@ import { useState } from "react"
 
 import { buttonVariants } from "@/components/ui/button"
 import { site } from "@/config"
+import { currentShareUrl } from "@/lib/shareBill"
 import { cn } from "@/lib/utils"
 
 export function ShareButton({ className, compact = false }: { className?: string; compact?: boolean }) {
   const [copied, setCopied] = useState(false)
 
   const onShare = async () => {
-    const payload = { title: site.name, text: site.shareText, url: site.shareUrl }
+    const url = currentShareUrl()
+    const payload = { title: site.name, text: "Continue this split.", url }
     if (typeof navigator.share === "function") {
       try {
         const allowed = typeof navigator.canShare !== "function" || navigator.canShare(payload)
-        await navigator.share(allowed ? payload : { url: site.shareUrl })
+        await navigator.share(allowed ? payload : { url })
         return
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return
       }
     }
     try {
-      await navigator.clipboard.writeText(site.shareUrl)
+      await navigator.clipboard.writeText(url)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      window.prompt("Copy this link", site.shareUrl)
+      window.prompt("Copy this link", url)
     }
   }
 

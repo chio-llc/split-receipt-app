@@ -125,9 +125,9 @@ function SplitReceiptApp() {
         <InstallHint />
         <StepList steps={steps} />
         <footer className="pt-2 text-xs text-muted-foreground">
-          Share this tool:{" "}
+          Share sends this split. The other person opens the link and continues where you left off. This browser keeps a copy too.{" "}
           <a className="underline underline-offset-2" href={site.shareUrl}>
-            {site.shareUrl}
+            Blank page
           </a>
         </footer>
       </main>

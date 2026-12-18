@@ -4,7 +4,8 @@ import { formatMoney } from "@/lib/money"
 import { parseReceipt, receiptCharges } from "@/lib/parseReceipt"
 import { readReceiptImage } from "@/lib/ocr"
 import { settleBill, type Settlement } from "@/lib/settle"
-import { createBill, createId, loadBill, nextPersonColor, saveBill } from "@/lib/storage"
+import { writeBillHash } from "@/lib/shareBill"
+import { createBill, createId, loadInitialBill, nextPersonColor, saveBill } from "@/lib/storage"
 import type { Bill, ParsedReceipt, ViewMode } from "@/types"
 
 type BillContextValue = {
@@ -65,7 +66,7 @@ function commitParsed(parsed: ParsedReceipt, current: Bill): Bill {
 }
 
 export function BillProvider({ children }: { children: ReactNode }) {
-  const [bill, setBill] = useState<Bill>(() => loadBill())
+  const [bill, setBill] = useState<Bill>(() => loadInitialBill())
   const [view, setView] = useState<ViewMode>("board")
   const [status, setStatus] = useState<"idle" | "reading">("idle")
   const [message, setMessage] = useState<string | null>(null)
@@ -78,6 +79,7 @@ export function BillProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     billRef.current = bill
     saveBill(bill)
+    writeBillHash(bill)
   }, [bill])
 
   useEffect(() => {

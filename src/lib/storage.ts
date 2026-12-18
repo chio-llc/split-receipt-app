@@ -1,3 +1,4 @@
+import { billFromHash } from "@/lib/shareBill"
 import type { Bill, Person } from "@/types"
 
 export const PERSON_COLORS = [
@@ -38,6 +39,14 @@ function isPerson(value: unknown): value is Person {
   if (!value || typeof value !== "object") return false
   const person = value as Person
   return typeof person.id === "string" && typeof person.name === "string" && typeof person.color === "string"
+}
+
+export function loadInitialBill(): Bill {
+  if (typeof window !== "undefined") {
+    const shared = billFromHash(window.location.hash)
+    if (shared) return shared
+  }
+  return loadBill()
 }
 
 export function loadBill(): Bill {
