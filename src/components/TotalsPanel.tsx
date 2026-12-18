@@ -10,6 +10,7 @@ export function TotalsPanel() {
   const [copied, setCopied] = useState(false)
   const unassigned =
     settlement.unassignedItemCents + settlement.unassignedTaxCents + settlement.unassignedTipCents
+  const checkTotal = settlement.people.reduce((sum, row) => sum + row.totalCents, 0) + unassigned
 
   const copySummary = async () => {
     const lines = ["Split Receipt", ""]
@@ -24,6 +25,7 @@ export function TotalsPanel() {
       lines.push("")
       lines.push(`Not assigned yet: ${formatMoney(unassigned)}`)
     }
+    lines.push(`Check: ${formatMoney(checkTotal)}`)
     await navigator.clipboard.writeText(lines.join("\n"))
     setCopied(true)
     window.setTimeout(() => setCopied(false), 2000)
@@ -32,38 +34,48 @@ export function TotalsPanel() {
   if (bill.items.length === 0) return null
 
   return (
-    <section className="flex flex-col gap-3" aria-label="What each person owes">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-medium">Totals</h3>
-        <Button type="button" size="sm" variant="outline" onClick={() => void copySummary()}>
+    <section className="panel overflow-hidden" aria-label="What each person owes">
+      <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+        <h3 className="text-sm font-medium">Who owes what</h3>
+        <Button type="button" size="sm" variant="ghost" onClick={() => void copySummary()}>
           {copied ? <Check /> : <Copy />}
-          {copied ? "Copied" : "Copy totals"}
+          {copied ? "Copied" : "Copy"}
         </Button>
       </div>
-      {unassigned !== 0 && (
-        <p className="rounded-2xl border border-amber-700/30 bg-amber-500/10 px-3 py-2 text-sm">
-          {formatMoney(unassigned)} is not on a person yet, including that share of tax and tip.
-        </p>
-      )}
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul>
         {settlement.people.map((row) => {
           const person = bill.people.find((candidate) => candidate.id === row.id)
+          const breakdown =
+            row.taxCents === 0 && row.tipCents === 0
+              ? null
+              : `Items ${formatMoney(row.itemCents)} · tax ${formatMoney(row.taxCents)} · tip ${formatMoney(row.tipCents)}`
           return (
-            <li
-              key={row.id}
-              className="rounded-2xl border bg-card px-4 py-3"
-              style={{ borderTopColor: person?.color, borderTopWidth: 4 }}
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                <p className="truncate text-sm text-muted-foreground">{person?.name || "Unnamed"}</p>
-                <p className="font-heading text-2xl tabular-nums tracking-tight">{formatMoney(row.totalCents)}</p>
+            <li key={row.id} className="flex items-start justify-between gap-4 border-b px-4 py-3 last:border-b-0">
+              <div className="flex min-w-0 items-start gap-2">
+                <span
+                  className="mt-1.5 size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: person?.color }}
+                  aria-hidden
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{person?.name || "Unnamed"}</p>
+                  {breakdown && <p className="text-xs text-muted-foreground tabular-nums">{breakdown}</p>}
+                </div>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                Items {formatMoney(row.itemCents)} · Tax {formatMoney(row.taxCents)} · Tip {formatMoney(row.tipCents)}
-              </p>
+              <p className="font-heading text-xl tabular-nums tracking-tight">{formatMoney(row.totalCents)}</p>
             </li>
           )
         })}
+        {unassigned !== 0 && (
+          <li className="flex items-baseline justify-between gap-4 border-b bg-amber-50 px-4 py-3 text-sm">
+            <p>Not on a person yet</p>
+            <p className="tabular-nums">{formatMoney(unassigned)}</p>
+          </li>
+        )}
+        <li className="flex items-baseline justify-between gap-4 px-4 py-3">
+          <p className="text-sm text-muted-foreground">Check total</p>
+          <p className="font-heading text-lg tabular-nums">{formatMoney(checkTotal)}</p>
+        </li>
       </ul>
     </section>
   )
