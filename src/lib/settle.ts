@@ -89,6 +89,13 @@ export function settleBill(bill: Pick<Bill, "people" | "items" | "taxMode" | "ta
   }
 }
 
+export function splitBetweenLabel(names: string[]): string | null {
+  const people = names.map((name) => name.trim() || "Unnamed")
+  if (people.length < 2) return null
+  if (people.length === 2) return `Split between ${people[0]} and ${people[1]}`
+  return `Split between ${people.slice(0, -1).join(", ")}, and ${people[people.length - 1]}`
+}
+
 export function lineShareCents(item: ReceiptItem, personId: string): number | null {
   const assigneeIds = [...new Set(item.assignees)]
   if (!assigneeIds.includes(personId)) return null

@@ -6,7 +6,7 @@ import { emojiForName, iconKeyForName, itemMarks } from "../src/lib/itemIcon.ts"
 import { parseReceipt, receiptCharges } from "../src/lib/parseReceipt.ts"
 import { decodeBill, encodeBill } from "../src/lib/shareBill.ts"
 import { SAMPLE_RECEIPT_TEXT } from "../src/lib/sample.ts"
-import { settleBill } from "../src/lib/settle.ts"
+import { settleBill, splitBetweenLabel } from "../src/lib/settle.ts"
 
 describe("parseReceipt", () => {
   it("pulls items, tax, and tip off a diner check", () => {
@@ -156,6 +156,17 @@ describe("settleBill", () => {
     assert.equal(settlement.people[0].itemCents + settlement.people[1].itemCents, 1100)
     assert.equal(settlement.people[0].itemCents, 1000 + 50)
     assert.equal(settlement.people[1].itemCents, 50)
+  })
+})
+
+describe("splitBetweenLabel", () => {
+  it("names everyone on a shared line and stays quiet for one person", () => {
+    assert.equal(splitBetweenLabel(["Person 1"]), null)
+    assert.equal(splitBetweenLabel(["Person 1", "Person 2"]), "Split between Person 1 and Person 2")
+    assert.equal(
+      splitBetweenLabel(["Person 1", "Person 2", "Person 3"]),
+      "Split between Person 1, Person 2, and Person 3",
+    )
   })
 })
 
