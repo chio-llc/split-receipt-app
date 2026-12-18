@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Split Receipt</string>
+    <string name="title_activity_main">Split Receipt</string>
+    <string name="package_name">llc.chio.splitreceipt</string>
+    <string name="custom_url_scheme">llc.chio.splitreceipt</string>
+</resources>

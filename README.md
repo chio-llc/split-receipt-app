@@ -16,6 +16,19 @@ git checkout v0.9
 
 Return to the latest work with `git checkout main`.
 
+## One app for the browser and the stores
+
+The screens are still this React app. [Capacitor](https://capacitorjs.com/) puts that same build in an Android project and an iPhone project. There is no second app to keep in sync.
+
+```bash
+npm run build
+npx cap sync
+```
+
+`npm run build` uses `/` so the phone shells can open the files. `npm run build:pages` is only for GitHub Pages.
+
+Android Studio opens the Android project with `npx cap open android`. Xcode opens the iPhone project on a Mac with `npx cap open ios`. The iPhone project has to be added on a Mac if this checkout does not already contain `ios/`. The app id is `llc.chio.splitreceipt`.
+
 ## Link to share
 
 https://chio-llc.github.io/split-receipt-app/
