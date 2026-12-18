@@ -4,22 +4,32 @@ import { useState } from "react"
 import { useBillState } from "@/bill-context"
 import { Button } from "@/components/ui/button"
 import { formatMoney } from "@/lib/money"
+import { lineShareCents } from "@/lib/settle"
 
 export function TotalsPanel() {
   const { bill, settlement } = useBillState()
   const [copied, setCopied] = useState(false)
+  const [itemized, setItemized] = useState(false)
   const unassigned =
     settlement.unassignedItemCents + settlement.unassignedTaxCents + settlement.unassignedTipCents
   const checkTotal = settlement.people.reduce((sum, row) => sum + row.totalCents, 0) + unassigned
+  const unassignedItems = bill.items.filter((item) => item.assignees.length === 0)
 
   const copySummary = async () => {
     const lines = ["Split Receipt", ""]
     for (const row of settlement.people) {
       const person = bill.people.find((candidate) => candidate.id === row.id)
       lines.push(`${person?.name || "Unnamed"}: ${formatMoney(row.totalCents)}`)
-      lines.push(
-        `  items ${formatMoney(row.itemCents)} · tax ${formatMoney(row.taxCents)} · tip ${formatMoney(row.tipCents)}`,
-      )
+      if (itemized) {
+        for (const item of bill.items) {
+          const share = lineShareCents(item, row.id)
+          if (share == null) continue
+          lines.push(`  ${item.name || "Untitled"} ${formatMoney(share)}`)
+        }
+        lines.push(
+          `  tax ${formatMoney(row.taxCents)} · tip ${formatMoney(row.tipCents)}`,
+        )
+      }
     }
     if (unassigned !== 0) {
       lines.push("")
@@ -35,41 +45,75 @@ export function TotalsPanel() {
 
   return (
     <section className="panel overflow-hidden" aria-label="What each person owes">
-      <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
         <h3 className="text-sm font-medium">Who owes what</h3>
-        <Button type="button" size="sm" variant="ghost" onClick={() => void copySummary()}>
-          {copied ? <Check /> : <Copy />}
-          {copied ? "Copied" : "Copy"}
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button type="button" size="sm" variant="ghost" onClick={() => setItemized((current) => !current)}>
+            {itemized ? "Hide itemized" : "Show itemized"}
+          </Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => void copySummary()}>
+            {copied ? <Check /> : <Copy />}
+            {copied ? "Copied" : "Copy"}
+          </Button>
+        </div>
       </div>
       <ul>
         {settlement.people.map((row) => {
           const person = bill.people.find((candidate) => candidate.id === row.id)
-          const breakdown =
-            row.taxCents === 0 && row.tipCents === 0
-              ? null
-              : `Items ${formatMoney(row.itemCents)} · tax ${formatMoney(row.taxCents)} · tip ${formatMoney(row.tipCents)}`
+          const lines = bill.items.flatMap((item) => {
+            const share = lineShareCents(item, row.id)
+            return share == null ? [] : [{ id: item.id, name: item.name, share }]
+          })
           return (
-            <li key={row.id} className="flex items-start justify-between gap-4 border-b px-4 py-3 last:border-b-0">
-              <div className="flex min-w-0 items-start gap-2">
-                <span
-                  className="mt-1.5 size-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: person?.color }}
-                  aria-hidden
-                />
-                <div className="min-w-0">
+            <li key={row.id} className="border-b px-4 py-3">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: person?.color }}
+                    aria-hidden
+                  />
                   <p className="truncate text-sm font-medium">{person?.name || "Unnamed"}</p>
-                  {breakdown && <p className="text-xs text-muted-foreground tabular-nums">{breakdown}</p>}
                 </div>
+                <p className="font-heading text-xl tabular-nums tracking-tight">{formatMoney(row.totalCents)}</p>
               </div>
-              <p className="font-heading text-xl tabular-nums tracking-tight">{formatMoney(row.totalCents)}</p>
+              {itemized && (
+                <ul className="mt-2 ml-4 flex flex-col gap-1 text-xs text-muted-foreground tabular-nums">
+                  {lines.map((line) => (
+                    <li key={line.id} className="flex justify-between gap-3">
+                      <span className="truncate">{line.name || "Untitled"}</span>
+                      <span>{formatMoney(line.share)}</span>
+                    </li>
+                  ))}
+                  <li className="flex justify-between gap-3">
+                    <span>Tax</span>
+                    <span>{formatMoney(row.taxCents)}</span>
+                  </li>
+                  <li className="flex justify-between gap-3">
+                    <span>Tip</span>
+                    <span>{formatMoney(row.tipCents)}</span>
+                  </li>
+                </ul>
+              )}
             </li>
           )
         })}
         {unassigned !== 0 && (
-          <li className="flex items-baseline justify-between gap-4 border-b bg-amber-50 px-4 py-3 text-sm">
-            <p>Not on a person yet</p>
-            <p className="tabular-nums">{formatMoney(unassigned)}</p>
+          <li className="border-b bg-amber-50 px-4 py-3 text-sm">
+            <div className="flex items-baseline justify-between gap-4">
+              <p>Not on a person yet</p>
+              <p className="tabular-nums">{formatMoney(unassigned)}</p>
+            </div>
+            {itemized && unassignedItems.length > 0 && (
+              <ul className="mt-2 flex flex-col gap-1 text-xs text-muted-foreground tabular-nums">
+                {unassignedItems.map((item) => (
+                  <li key={item.id} className="flex justify-between gap-3">
+                    <span className="truncate">{item.name || "Untitled"}</span>
+                    <span>{formatMoney(item.priceCents)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         )}
         <li className="flex items-baseline justify-between gap-4 px-4 py-3">
