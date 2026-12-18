@@ -233,7 +233,7 @@ export function BoardView() {
       onDragCancel={() => setActiveDragId(null)}
     >
       <p className="text-xs text-muted-foreground">
-        Drag a card from anywhere, or from the grip on its left. Lines in amber still need a person.
+        Tap a name to add or remove that person. Drag the card if you would rather drop it on a column. Amber cards still need someone.
       </p>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         <Column

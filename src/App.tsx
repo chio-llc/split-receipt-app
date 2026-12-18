@@ -37,12 +37,12 @@ function SplitReceiptApp() {
   const steps: GuideStep[] = [
     {
       title: "Who is splitting",
-      detail: "Name the people. Add more if the table is bigger.",
+      detail: "Rename the people at the table. Add someone if there are more than two. Each person keeps their own color.",
       body: <PeopleBar />,
     },
     {
       title: "Add the lines",
-      detail: "Type a name and a price. A photo is optional.",
+      detail: "Type an item and its price, or take a photo of the receipt. The emoji is guessed from the name. You can also add lines in the next step.",
       body: (
         <div className="flex flex-col gap-4">
           <div className="hidden sm:block">
@@ -54,7 +54,7 @@ function SplitReceiptApp() {
     },
     {
       title: "Assign each line",
-      detail: "Add a line here, then drag the card from anywhere or from the grip. Amber lines still need a person.",
+      detail: "Tap a name on a card to share that line. A check means they are on it, and gray means they are not. Drag a card onto a person if that is easier. Amber cards still need someone. Who owes what is the list under the cards, and Show itemized opens the lines behind each total.",
       body: (
         <div className="flex flex-col gap-4">
           <div className="hidden sm:block">
@@ -88,12 +88,12 @@ function SplitReceiptApp() {
     },
     {
       title: "Tax and tip",
-      detail: `These fill in from a receipt when it lists them. Right now tax is ${formatMoney(state.settlement.taxCents)} and tip is ${formatMoney(state.settlement.tipCents)}.`,
+      detail: `A photo fills these in when the receipt lists them. Otherwise leave them at zero or type the amounts. They split by what each person ordered. Tax is ${formatMoney(state.settlement.taxCents)} and tip is ${formatMoney(state.settlement.tipCents)}.`,
       body: <TaxTipBar />,
     },
     {
       title: "This tool is free",
-      detail: "If the split saved you the math, a donation keeps the page online.",
+      detail: "The split is free to use. A donation helps keep this page online.",
       body: <DonateButton className="bg-[#241c18] text-white hover:bg-[#241c18]/90" />,
     },
   ]
