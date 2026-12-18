@@ -10,6 +10,7 @@ import { LineComposer } from "@/components/LineComposer"
 import { ListView } from "@/components/ListView"
 import { PeopleBar } from "@/components/PeopleBar"
 import { ShareButton } from "@/components/ShareButton"
+import { SplashScreen } from "@/components/SplashScreen"
 import { StepList, type GuideStep } from "@/components/StepList"
 import { TaxTipBar } from "@/components/TaxTipBar"
 import { Button } from "@/components/ui/button"
@@ -100,6 +101,7 @@ function SplitReceiptApp() {
 
   return (
     <div className="min-h-svh bg-background text-foreground">
+      <SplashScreen />
       <header className="sticky top-0 z-30 w-full border-b border-white/10 bg-[#121212] text-white">
         <div className="app-column flex items-center gap-2 px-3 py-3 sm:px-4">
           <div className="min-w-0 flex-1">

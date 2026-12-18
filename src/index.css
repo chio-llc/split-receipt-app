@@ -156,4 +156,149 @@
   .app-column {
     @apply mx-auto w-full max-w-3xl;
     }
+
+  .splash {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #121212;
+    color: white;
+    animation: splash-leave 0.45s ease 1.85s forwards;
+  }
+
+  .splash-receipt {
+    position: relative;
+    width: 9.25rem;
+    height: 11.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .splash-half {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, transparent 0 22px, rgb(18 18 18 / 14%) 22px 23px);
+    background-color: #f6f3ec;
+    box-shadow: 0 18px 40px rgb(0 0 0 / 35%);
+  }
+
+  .splash-half-left {
+    background:
+      linear-gradient(#121212, #121212) 14px 18px / 46% 7px no-repeat,
+      repeating-linear-gradient(to bottom, transparent 0 22px, rgb(18 18 18 / 14%) 22px 23px);
+    background-color: #f6f3ec;
+    clip-path: polygon(
+      0 0,
+      86% 0,
+      100% 7%,
+      86% 14%,
+      100% 21%,
+      86% 28%,
+      100% 35%,
+      86% 42%,
+      100% 49%,
+      86% 56%,
+      100% 63%,
+      86% 70%,
+      100% 77%,
+      86% 84%,
+      100% 91%,
+      86% 100%,
+      0 100%
+    );
+    transform-origin: 20% 50%;
+    animation: splash-tear-left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s forwards;
+  }
+
+  .splash-half-right {
+    clip-path: polygon(
+      14% 0,
+      100% 0,
+      100% 100%,
+      14% 100%,
+      0 91%,
+      14% 84%,
+      0 77%,
+      14% 70%,
+      0 63%,
+      14% 56%,
+      0 49%,
+      14% 42%,
+      0 35%,
+      14% 28%,
+      0 21%,
+      14% 14%,
+      0 7%
+    );
+    transform-origin: 80% 50%;
+    animation: splash-tear-right 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s forwards;
+  }
+
+  .splash-name,
+  .splash-line {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .splash-name {
+    font-family: Fraunces, Georgia, serif;
+    font-size: 2rem;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    animation: splash-in 0.45s ease 0.9s forwards;
+  }
+
+  .splash-line {
+    margin-top: 0.65rem;
+    font-size: 0.95rem;
+    color: rgb(255 255 255 / 72%);
+    animation: splash-in 0.5s ease 1.2s forwards;
+  }
+}
+
+@keyframes splash-tear-left {
+  to {
+    transform: translateX(-1.35rem) rotate(-4deg);
+  }
+}
+
+@keyframes splash-tear-right {
+  to {
+    transform: translateX(1.35rem) rotate(4deg);
+  }
+}
+
+@keyframes splash-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes splash-leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-half-left,
+  .splash-half-right {
+    animation: none;
+  }
+
+  .splash-name,
+  .splash-line {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .splash {
+    animation: splash-leave 0.3s ease 0.7s forwards;
+  }
 }
