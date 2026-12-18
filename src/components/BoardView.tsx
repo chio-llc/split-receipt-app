@@ -10,7 +10,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core"
-import { ChevronDown, ChevronUp, CopyPlus } from "lucide-react"
+import { ChevronDown, ChevronUp, CopyPlus, GripVertical } from "lucide-react"
 import { useState, type PointerEvent, type ReactNode } from "react"
 
 import { useBillState } from "@/bill-context"
@@ -46,6 +46,7 @@ function DragCard({
   const dragId = `${item.id}::${columnId}`
   const { listeners, setNodeRef, isDragging } = useDraggable({ id: dragId })
   const shared = item.assignees.length > 1
+  const needsPerson = columnId === "pool"
   const columnItems =
     columnId === "pool"
       ? bill.items.filter((entry) => entry.assignees.length === 0)
@@ -57,12 +58,23 @@ function DragCard({
     <article
       ref={setNodeRef}
       className={cn(
-        "cursor-grab rounded-xl border bg-background p-2 active:cursor-grabbing",
+        "flex cursor-grab overflow-hidden rounded-xl border bg-background active:cursor-grabbing",
+        needsPerson && "border-amber-700 bg-amber-50",
         isDragging && "opacity-40",
       )}
-      aria-label={`Hold to drag ${item.name}`}
+      aria-label={`Drag ${item.name} from anywhere on the card`}
       {...listeners}
     >
+      <div
+        className={cn(
+          "flex w-9 shrink-0 flex-col items-center justify-center gap-1 border-r text-muted-foreground",
+          needsPerson ? "border-amber-700 bg-amber-100 text-amber-900" : "border-black/5 bg-muted/40",
+        )}
+        aria-hidden="true"
+      >
+        <GripVertical className="size-5" />
+      </div>
+      <div className="min-w-0 flex-1 p-2">
       <div className="flex items-start gap-2">
         <ItemMark item={item} items={bill.items} size="sm" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -125,6 +137,8 @@ function DragCard({
           onSplitEvenly={() => splitEvenly(item.id)}
         />
       </div>
+      {needsPerson && <p className="mt-2 text-xs font-medium text-amber-900">Drag onto a person.</p>}
+      </div>
     </article>
   )
 }
@@ -135,6 +149,8 @@ function Column({
   total,
   detail,
   accent,
+  alert,
+  empty,
   children,
 }: {
   id: string
@@ -142,6 +158,8 @@ function Column({
   total: string
   detail: string
   accent?: string
+  alert?: boolean
+  empty?: string
   children: ReactNode
 }) {
   const { isOver, setNodeRef } = useDroppable({ id })
@@ -151,6 +169,7 @@ function Column({
       ref={setNodeRef}
       className={cn(
         "panel flex min-h-40 w-full min-w-0 flex-col",
+        alert && "border-amber-700 bg-amber-50/70",
         isOver && "ring-2 ring-primary",
       )}
       style={accent ? { borderTopColor: accent, borderTopWidth: 4 } : undefined}
@@ -162,7 +181,14 @@ function Column({
         </div>
         <p className="mt-1 text-xs text-muted-foreground tabular-nums">{detail}</p>
       </header>
-      <div className="flex min-h-24 flex-1 flex-col gap-2 p-2">{children}</div>
+      <div className="flex min-h-24 flex-1 flex-col gap-2 p-2">
+        {children}
+        {empty && (
+          <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
+            {empty}
+          </p>
+        )}
+      </div>
     </section>
   )
 }
@@ -207,19 +233,21 @@ export function BoardView() {
       onDragCancel={() => setActiveDragId(null)}
     >
       <p className="text-xs text-muted-foreground">
-        Hold a card, then drag it onto a person. Tap the icon to change it.
+        Drag a card from anywhere, or from the grip on its left. Lines in amber still need a person.
       </p>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         <Column
           id="pool"
-          title="Not assigned"
+          title={unassigned.length === 0 ? "Not assigned" : `Assign ${unassigned.length}`}
+          alert={unassigned.length > 0}
+          empty={unassigned.length === 0 ? "New lines land here" : undefined}
           total={formatMoney(
             settlement.unassignedItemCents + settlement.unassignedTaxCents + settlement.unassignedTipCents,
           )}
           detail={
             unassigned.length === 0
               ? "Everything has a person"
-              : `Items ${formatMoney(settlement.unassignedItemCents)} · tax ${formatMoney(settlement.unassignedTaxCents)} · tip ${formatMoney(settlement.unassignedTipCents)}`
+              : `These lines still need a person · ${formatMoney(settlement.unassignedItemCents)} plus tax and tip`
           }
         >
           {unassigned.map((item) => (
@@ -236,6 +264,7 @@ export function BoardView() {
               title={person.name || "Unnamed"}
               accent={person.color}
               total={formatMoney(personSettlement?.totalCents ?? 0)}
+              empty={items.length === 0 ? "Drop a line here" : undefined}
               detail={`Items ${formatMoney(personSettlement?.itemCents ?? 0)} · tax ${formatMoney(personSettlement?.taxCents ?? 0)} · tip ${formatMoney(personSettlement?.tipCents ?? 0)}`}
             >
               {items.map((item) => (

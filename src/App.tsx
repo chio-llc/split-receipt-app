@@ -54,7 +54,7 @@ function SplitReceiptApp() {
     },
     {
       title: "Assign each line",
-      detail: "Drag a card onto a person, or tap the names on the card. Hold a card on a phone.",
+      detail: "Drag a card from anywhere, or from the grip. Amber lines still need a person. You can also tap the names.",
       body: (
         <div className="flex flex-col gap-4">
           <div className="flex w-full max-w-xs rounded-full bg-white/80 p-1 ring-1 ring-black/5" role="tablist" aria-label="Receipt views">

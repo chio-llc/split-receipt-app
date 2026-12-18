@@ -29,8 +29,7 @@ export function ListView() {
         return (
           <li
             key={item.id}
-            className="panel flex flex-col gap-3 p-4"
-            style={unassigned ? { boxShadow: "inset 3px 0 0 #b45309" } : undefined}
+            className={unassigned ? "panel flex flex-col gap-3 border-amber-700 bg-amber-50 p-4" : "panel flex flex-col gap-3 p-4"}
           >
             <div className="flex flex-wrap items-center gap-2">
               <ItemMark item={item} items={bill.items} />
@@ -91,7 +90,7 @@ export function ListView() {
             />
             <p className="text-xs text-muted-foreground">
               {unassigned
-                ? "Tap the people who share this line. They split the price evenly."
+                ? "Needs a person. Tap who shares this line."
                 : item.assignees.length > 1
                   ? `Split ${item.assignees.length} ways · ${formatMoney(Math.round(item.priceCents / item.assignees.length))} each`
                   : `All of ${formatMoney(item.priceCents)} is on one person.`}
