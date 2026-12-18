@@ -102,7 +102,10 @@ function SplitReceiptApp() {
   return (
     <div className="min-h-svh bg-background text-foreground">
       <SplashScreen />
-      <header className="sticky top-0 z-30 w-full border-b border-white/10 bg-[#121212] text-white">
+      <header
+        className="sticky top-0 z-30 w-full border-b border-white/10 bg-[#121212] text-white"
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
+      >
         <div className="app-column flex items-center gap-2 px-3 py-3 sm:px-4">
           <div className="min-w-0 flex-1">
             <h1 className="truncate font-heading text-xl leading-none tracking-tight sm:text-2xl">Split Receipt</h1>

@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core"
 import { useState } from "react"
 
 const DISMISS_KEY = "split-receipt-install-dismissed"
@@ -10,7 +11,7 @@ function alreadyInstalled() {
 export function InstallHint() {
   const [hidden, setHidden] = useState(() => {
     try {
-      return alreadyInstalled() || localStorage.getItem(DISMISS_KEY) === "1"
+      return Capacitor.isNativePlatform() || alreadyInstalled() || localStorage.getItem(DISMISS_KEY) === "1"
     } catch {
       return true
     }

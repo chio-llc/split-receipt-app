@@ -128,6 +128,7 @@
   html {
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(env(safe-area-inset-top) + 4.75rem);
     }
   [data-slot="input"],
   select,
@@ -145,6 +146,12 @@
   [data-slot="button"][data-size="default"],
   [data-slot="button"][data-size="lg"] {
     min-height: 2.75rem;
+    }
+}
+
+@media (max-width: 639px) {
+  html {
+    scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 5.5rem);
     }
 }
 
