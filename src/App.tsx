@@ -37,12 +37,12 @@ function SplitReceiptApp() {
   const steps: GuideStep[] = [
     {
       title: "Who is splitting",
-      detail: "Rename the people at the table. Add someone if there are more than two. Each person keeps their own color.",
+      detail: "Name each person. Add more if you need them.",
       body: <PeopleBar />,
     },
     {
       title: "Add the lines",
-      detail: "Type an item and its price, or take a photo of the receipt. The emoji is guessed from the name. You can also add lines in the next step.",
+      detail: "Type an item and price, or take a photo.",
       body: (
         <div className="flex flex-col gap-4">
           <div className="hidden sm:block">
@@ -54,7 +54,7 @@ function SplitReceiptApp() {
     },
     {
       title: "Assign each line",
-      detail: "Tap a name on a card to share that line. A check means they are on it, and gray means they are not. Drag a card onto a person if that is easier. Amber cards still need someone. Who owes what is the list under the cards, and Show itemized opens the lines behind each total.",
+      detail: "Check who shares each line. Gray means off. Totals are below.",
       body: (
         <div className="flex flex-col gap-4">
           <div className="hidden sm:block">
@@ -88,12 +88,12 @@ function SplitReceiptApp() {
     },
     {
       title: "Tax and tip",
-      detail: `A photo fills these in when the receipt lists them. Otherwise leave them at zero or type the amounts. They split by what each person ordered. Tax is ${formatMoney(state.settlement.taxCents)} and tip is ${formatMoney(state.settlement.tipCents)}.`,
+      detail: `Type them if the receipt did not. Tax ${formatMoney(state.settlement.taxCents)} · tip ${formatMoney(state.settlement.tipCents)}.`,
       body: <TaxTipBar />,
     },
     {
       title: "This tool is free",
-      detail: "The split is free to use. A donation helps keep this page online.",
+      detail: "Free to use. A donation keeps it online.",
       body: <DonateButton className="bg-[#241c18] text-white hover:bg-[#241c18]/90" />,
     },
   ]
@@ -122,13 +122,13 @@ function SplitReceiptApp() {
 
       <main className="mx-auto flex max-w-6xl flex-col gap-4 px-3 py-4 pb-28 sm:px-4 sm:pb-10">
         <p className="max-w-xl text-sm text-muted-foreground">
-          Work down the page. Every step stays open, so you can fix a name or add a line without going back.
+          Every step stays open.
           {state.message ? ` ${state.message}` : ""}
         </p>
         <InstallHint />
         <StepList steps={steps} />
         <footer className="pt-2 text-xs text-muted-foreground">
-          Share sends this split. The other person opens the link and continues where you left off. This browser keeps a copy too.{" "}
+          Share sends this split. This browser keeps a copy too.{" "}
           <a className="underline underline-offset-2" href={site.shareUrl}>
             Blank page
           </a>
