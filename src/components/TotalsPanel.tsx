@@ -1,5 +1,5 @@
 import { Check, Copy } from "lucide-react"
-import { useState } from "react"
+import { useState, type KeyboardEvent } from "react"
 
 import { useBillState } from "@/bill-context"
 import { Button } from "@/components/ui/button"
@@ -41,6 +41,13 @@ export function TotalsPanel() {
     window.setTimeout(() => setCopied(false), 2000)
   }
 
+  const toggleItemized = () => setItemized((current) => !current)
+  const onRowKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" && event.key !== " ") return
+    event.preventDefault()
+    toggleItemized()
+  }
+
   if (bill.items.length === 0) return null
 
   return (
@@ -48,7 +55,7 @@ export function TotalsPanel() {
       <div className="flex flex-col gap-3 border-b px-4 py-3">
         <h3 className="text-sm font-medium">Who owes what</h3>
         <div className="flex items-center justify-between gap-3">
-          <Button type="button" size="sm" variant="outline" onClick={() => setItemized((current) => !current)}>
+          <Button type="button" size="sm" variant="outline" onClick={toggleItemized}>
             {itemized ? "Hide itemized" : "Show itemized"}
           </Button>
           <Button type="button" size="sm" variant="outline" onClick={() => void copySummary()}>
@@ -65,7 +72,15 @@ export function TotalsPanel() {
             return share == null ? [] : [{ id: item.id, name: item.name, share }]
           })
           return (
-            <li key={row.id} className="border-b px-4 py-3">
+            <li
+              key={row.id}
+              className="cursor-pointer border-b px-4 py-3"
+              role="button"
+              tabIndex={0}
+              aria-expanded={itemized}
+              onClick={toggleItemized}
+              onKeyDown={onRowKeyDown}
+            >
               <div className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-2">
                   <span
@@ -99,7 +114,14 @@ export function TotalsPanel() {
           )
         })}
         {unassigned !== 0 && (
-          <li className="border-b bg-amber-50 px-4 py-3 text-sm">
+          <li
+            className="cursor-pointer border-b bg-amber-50 px-4 py-3 text-sm"
+            role="button"
+            tabIndex={0}
+            aria-expanded={itemized}
+            onClick={toggleItemized}
+            onKeyDown={onRowKeyDown}
+          >
             <div className="flex items-baseline justify-between gap-4">
               <p>Not on a person yet</p>
               <p className="tabular-nums">{formatMoney(unassigned)}</p>
@@ -116,7 +138,14 @@ export function TotalsPanel() {
             )}
           </li>
         )}
-        <li className="flex items-baseline justify-between gap-4 px-4 py-3">
+        <li
+          className="flex cursor-pointer items-baseline justify-between gap-4 px-4 py-3"
+          role="button"
+          tabIndex={0}
+          aria-expanded={itemized}
+          onClick={toggleItemized}
+          onKeyDown={onRowKeyDown}
+        >
           <p className="text-sm text-muted-foreground">Check total</p>
           <p className="font-heading text-lg tabular-nums">{formatMoney(checkTotal)}</p>
         </li>
