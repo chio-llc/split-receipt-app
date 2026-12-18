@@ -6,6 +6,16 @@ Tax and tip follow each person's share of the item prices. A shared line is divi
 
 Nothing is uploaded. The check stays in this browser. Reading a photo uses [Tesseract.js](https://github.com/naptha/tesseract.js) and needs a network connection the first time it downloads the English recognition data. Pasting the receipt text works without that.
 
+## Version
+
+**v0.9** is the tagged release of the web app with the centered max width, before the store wrapper. To roll back to it:
+
+```bash
+git checkout v0.9
+```
+
+Return to the latest work with `git checkout main`.
+
 ## Link to share
 
 https://chio-llc.github.io/split-receipt-app/
