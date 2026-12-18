@@ -10,7 +10,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core"
-import { ChevronDown, ChevronUp, CopyPlus, GripVertical } from "lucide-react"
+import { ChevronDown, ChevronUp, CopyPlus, GripVertical, Plus } from "lucide-react"
 import { useState, type PointerEvent, type ReactNode } from "react"
 
 import { useBillState } from "@/bill-context"
@@ -203,7 +203,7 @@ function CardPreview({ item }: { item: ReceiptItem }) {
 }
 
 export function BoardView() {
-  const { bill, settlement, assignExclusive } = useBillState()
+  const { bill, settlement, assignExclusive, addItem } = useBillState()
   const [activeDragId, setActiveDragId] = useState<string | null>(null)
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -253,6 +253,10 @@ export function BoardView() {
           {unassigned.map((item) => (
             <DragCard key={`${item.id}::pool`} item={item} columnId="pool" portionCents={item.priceCents} />
           ))}
+          <Button type="button" variant="outline" className="w-full" onClick={() => addItem()}>
+            <Plus />
+            Add line
+          </Button>
         </Column>
         {bill.people.map((person) => {
           const personSettlement = settlement.people.find((row) => row.id === person.id)

@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, CopyPlus, Trash2 } from "lucide-react"
+import { ChevronDown, ChevronUp, CopyPlus, Plus, Trash2 } from "lucide-react"
 
 import { useBillState } from "@/bill-context"
 import { ItemMark } from "@/components/ItemMark"
@@ -10,20 +10,17 @@ import { Input } from "@/components/ui/input"
 import { formatMoney } from "@/lib/money"
 
 export function ListView() {
-  const { bill, updateItem, removeItem, toggleAssignee, splitEvenly, duplicateItem, moveItem } = useBillState()
-
-  if (bill.items.length === 0) {
-    return (
-      <p className="panel border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
-        No lines yet. Add a photo, paste the check, or add a line.
-      </p>
-    )
-  }
+  const { bill, updateItem, removeItem, toggleAssignee, splitEvenly, duplicateItem, moveItem, addItem } = useBillState()
 
   return (
     <div className="flex flex-col gap-4">
     <TotalsPanel />
     <ul className="flex flex-col gap-2">
+      {bill.items.length === 0 && (
+        <li className="panel border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+          No lines yet. Add one here.
+        </li>
+      )}
       {bill.items.map((item, index) => {
         const unassigned = item.assignees.length === 0
         return (
@@ -98,6 +95,12 @@ export function ListView() {
           </li>
         )
       })}
+      <li>
+        <Button type="button" variant="outline" className="w-full" onClick={() => addItem()}>
+          <Plus />
+          Add line
+        </Button>
+      </li>
     </ul>
     </div>
   )
