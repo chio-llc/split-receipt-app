@@ -146,8 +146,6 @@ function DragCard({
 function Column({
   id,
   title,
-  total,
-  detail,
   accent,
   alert,
   empty,
@@ -155,8 +153,6 @@ function Column({
 }: {
   id: string
   title: string
-  total: string
-  detail: string
   accent?: string
   alert?: boolean
   empty?: string
@@ -175,11 +171,7 @@ function Column({
       style={accent ? { borderTopColor: accent, borderTopWidth: 4 } : undefined}
     >
       <header className="px-3 py-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="truncate text-sm font-medium">{title}</h3>
-          <p className="font-heading text-2xl tabular-nums tracking-tight">{total}</p>
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground tabular-nums">{detail}</p>
+        <h3 className="truncate text-sm font-medium">{title}</h3>
       </header>
       <div className="flex min-h-24 flex-1 flex-col gap-2 p-2">
         {children}
@@ -203,8 +195,9 @@ function CardPreview({ item }: { item: ReceiptItem }) {
 }
 
 export function BoardView() {
-  const { bill, settlement, assignExclusive, addItem } = useBillState()
+  const { bill, assignExclusive, addItem } = useBillState()
   const [activeDragId, setActiveDragId] = useState<string | null>(null)
+  const [itemized, setItemized] = useState(true)
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
@@ -224,7 +217,12 @@ export function BoardView() {
 
   return (
     <div className="flex flex-col gap-4">
-    <TotalsPanel />
+    <div className="flex justify-end">
+      <Button type="button" size="sm" variant="outline" onClick={() => setItemized((current) => !current)}>
+        {itemized ? "Hide itemized" : "Show itemized"}
+      </Button>
+    </div>
+    {itemized && (
     <DndContext
       sensors={sensors}
       collisionDetection={pointerWithin}
@@ -241,14 +239,6 @@ export function BoardView() {
           title={unassigned.length === 0 ? "Not assigned" : `Assign ${unassigned.length}`}
           alert={unassigned.length > 0}
           empty={unassigned.length === 0 ? "New lines land here" : undefined}
-          total={formatMoney(
-            settlement.unassignedItemCents + settlement.unassignedTaxCents + settlement.unassignedTipCents,
-          )}
-          detail={
-            unassigned.length === 0
-              ? "Everything has a person"
-              : `These lines still need a person · ${formatMoney(settlement.unassignedItemCents)} plus tax and tip`
-          }
         >
           {unassigned.map((item) => (
             <DragCard key={`${item.id}::pool`} item={item} columnId="pool" portionCents={item.priceCents} />
@@ -259,7 +249,6 @@ export function BoardView() {
           </Button>
         </Column>
         {bill.people.map((person) => {
-          const personSettlement = settlement.people.find((row) => row.id === person.id)
           const items = bill.items.filter((item) => item.assignees.includes(person.id))
           return (
             <Column
@@ -267,9 +256,7 @@ export function BoardView() {
               id={person.id}
               title={person.name || "Unnamed"}
               accent={person.color}
-              total={formatMoney(personSettlement?.totalCents ?? 0)}
               empty={items.length === 0 ? "Drop a line here" : undefined}
-              detail={`Items ${formatMoney(personSettlement?.itemCents ?? 0)} · tax ${formatMoney(personSettlement?.taxCents ?? 0)} · tip ${formatMoney(personSettlement?.tipCents ?? 0)}`}
             >
               {items.map((item) => (
                 <DragCard
@@ -285,6 +272,8 @@ export function BoardView() {
       </div>
       <DragOverlay>{activeItem ? <CardPreview item={activeItem} /> : null}</DragOverlay>
     </DndContext>
+    )}
+    <TotalsPanel />
     </div>
   )
 }

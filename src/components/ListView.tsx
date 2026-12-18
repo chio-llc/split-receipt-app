@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp, CopyPlus, Plus, Trash2 } from "lucide-react"
+import { useState } from "react"
 
 import { useBillState } from "@/bill-context"
 import { ItemMark } from "@/components/ItemMark"
@@ -11,10 +12,16 @@ import { formatMoney } from "@/lib/money"
 
 export function ListView() {
   const { bill, updateItem, removeItem, toggleAssignee, splitEvenly, duplicateItem, moveItem, addItem } = useBillState()
+  const [itemized, setItemized] = useState(true)
 
   return (
     <div className="flex flex-col gap-4">
-    <TotalsPanel />
+    <div className="flex justify-end">
+      <Button type="button" size="sm" variant="outline" onClick={() => setItemized((current) => !current)}>
+        {itemized ? "Hide itemized" : "Show itemized"}
+      </Button>
+    </div>
+    {itemized && (
     <ul className="flex flex-col gap-2">
       {bill.items.length === 0 && (
         <li className="panel border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
@@ -102,6 +109,8 @@ export function ListView() {
         </Button>
       </li>
     </ul>
+    )}
+    <TotalsPanel />
     </div>
   )
 }
