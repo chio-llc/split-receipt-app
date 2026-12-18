@@ -45,13 +45,13 @@ export function TotalsPanel() {
 
   return (
     <section className="panel overflow-hidden" aria-label="What each person owes">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+      <div className="flex flex-col gap-3 border-b px-4 py-3">
         <h3 className="text-sm font-medium">Who owes what</h3>
-        <div className="flex items-center gap-1">
-          <Button type="button" size="sm" variant="ghost" onClick={() => setItemized((current) => !current)}>
+        <div className="flex items-center justify-between gap-3">
+          <Button type="button" size="sm" variant="outline" onClick={() => setItemized((current) => !current)}>
             {itemized ? "Hide itemized" : "Show itemized"}
           </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={() => void copySummary()}>
+          <Button type="button" size="sm" variant="outline" onClick={() => void copySummary()}>
             {copied ? <Check /> : <Copy />}
             {copied ? "Copied" : "Copy"}
           </Button>
