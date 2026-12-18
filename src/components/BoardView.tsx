@@ -92,9 +92,6 @@ function DragCard({
               onPointerDown={keepControl}
               onChange={(priceCents) => updateItem(item.id, { priceCents })}
             />
-            <p className="min-w-0 flex-1 text-right text-xs text-muted-foreground tabular-nums">
-              {shared ? `${formatMoney(portionCents ?? 0)} each` : formatMoney(item.priceCents)}
-            </p>
             <Button
               type="button"
               size="icon-xs"
@@ -137,6 +134,11 @@ function DragCard({
           onSplitEvenly={() => splitEvenly(item.id)}
         />
       </div>
+      {shared && (
+        <p className="mt-2 text-xs text-muted-foreground tabular-nums">
+          This card’s share is {formatMoney(portionCents ?? 0)}.
+        </p>
+      )}
       {needsPerson && <p className="mt-2 text-xs font-medium text-amber-900">Drag onto a person.</p>}
       </div>
     </article>

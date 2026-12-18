@@ -1,8 +1,9 @@
-import { Plus, X } from "lucide-react"
+import { Check, Plus, X } from "lucide-react"
 
 import { useBillState } from "@/bill-context"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
 
 export function PeopleBar() {
   const { bill, renamePerson, addPerson, removePerson } = useBillState()
@@ -73,14 +74,16 @@ export function PersonChips({
             key={person.id}
             type="button"
             aria-pressed={selected}
-            className="inline-flex h-8 items-center rounded-full border px-2.5 text-xs font-medium"
-            style={
+            className={cn(
+              "inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-medium",
               selected
-                ? { background: person.color, borderColor: person.color, color: "#fff" }
-                : { borderColor: person.color, color: person.color, background: "#fff" }
-            }
+                ? "text-white shadow-sm"
+                : "border-border bg-background text-muted-foreground",
+            )}
+            style={selected ? { background: person.color, borderColor: person.color } : undefined}
             onClick={() => onToggle(person.id)}
           >
+            {selected && <Check className="size-3.5" />}
             {person.name || "Unnamed"}
           </button>
         )
