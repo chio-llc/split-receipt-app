@@ -34,7 +34,7 @@ export function LineComposer() {
         submit()
       }}
     >
-      <div className="mx-auto flex max-w-6xl items-center gap-2">
+      <div className="app-column flex items-center gap-2">
         <span
           className="flex size-11 shrink-0 items-center justify-center text-2xl"
           style={{ fontFamily: '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif' }}

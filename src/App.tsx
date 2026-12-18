@@ -99,9 +99,10 @@ function SplitReceiptApp() {
   ]
 
   return (
-    <div className="min-h-svh bg-[radial-gradient(900px_420px_at_0%_-10%,oklch(0.93_0.03_70),transparent_55%),radial-gradient(700px_380px_at_100%_0%,oklch(0.94_0.025_40),transparent_50%),oklch(0.965_0.01_85)] text-foreground">
+    <div className="min-h-svh bg-[oklch(0.93_0.012_80)] text-foreground">
+      <div className="app-column min-h-svh bg-[radial-gradient(900px_420px_at_0%_-10%,oklch(0.93_0.03_70),transparent_55%),radial-gradient(700px_380px_at_100%_0%,oklch(0.94_0.025_40),transparent_50%),oklch(0.965_0.01_85)] shadow-[0_0_0_1px_rgba(36,28,24,0.06)]">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#241c18]/95 text-[#f6f1ea] backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:px-4">
+        <div className="flex items-center gap-2 px-3 py-3 sm:px-4">
           <div className="min-w-0 flex-1">
             <h1 className="truncate font-heading text-xl leading-none tracking-tight sm:text-3xl">Split Receipt</h1>
           </div>
@@ -120,7 +121,7 @@ function SplitReceiptApp() {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-4 px-3 py-4 pb-28 sm:px-4 sm:pb-10">
+      <main className="flex flex-col gap-4 px-3 py-4 pb-28 sm:px-4 sm:pb-10">
         <p className="max-w-xl text-sm text-muted-foreground">
           Every step stays open.
           {state.message ? ` ${state.message}` : ""}
@@ -203,6 +204,7 @@ function SplitReceiptApp() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   )
 }

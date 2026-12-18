@@ -235,7 +235,7 @@ export function BoardView() {
       <p className="text-xs text-muted-foreground">
         Check a name, or drag the card. Amber still needs someone.
       </p>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Column
           id="pool"
           title={unassigned.length === 0 ? "Not assigned" : `Assign ${unassigned.length}`}

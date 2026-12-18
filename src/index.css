@@ -152,4 +152,8 @@
   .panel {
     @apply rounded-3xl border border-border/80 bg-card shadow-[0_18px_50px_-32px_rgba(62,36,16,0.7)];
     }
+
+  .app-column {
+    @apply mx-auto w-full max-w-3xl;
+    }
 }
