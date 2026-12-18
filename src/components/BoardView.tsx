@@ -84,17 +84,18 @@ function DragCard({
             onPointerDown={keepControl}
             onChange={(event) => updateItem(item.id, { name: event.target.value, emoji: null })}
           />
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1">
             <MoneyField
               cents={item.priceCents}
               label={`Price for ${item.name}`}
-              className="w-24"
+              className="w-[5.5rem]"
               onPointerDown={keepControl}
               onChange={(priceCents) => updateItem(item.id, { priceCents })}
             />
+            <div className="ml-auto flex shrink-0 items-center">
             <Button
               type="button"
-              size="icon-xs"
+              size="icon-sm"
               variant="ghost"
               aria-label={`Move ${item.name} up`}
               disabled={columnIndex <= 0}
@@ -105,7 +106,7 @@ function DragCard({
             </Button>
             <Button
               type="button"
-              size="icon-xs"
+              size="icon-sm"
               variant="ghost"
               aria-label={`Move ${item.name} down`}
               disabled={columnIndex < 0 || columnIndex >= columnItems.length - 1}
@@ -116,7 +117,7 @@ function DragCard({
             </Button>
             <Button
               type="button"
-              size="icon-xs"
+              size="icon-sm"
               variant="ghost"
               aria-label={`Copy ${item.name}`}
               onPointerDown={keepControl}
@@ -124,6 +125,7 @@ function DragCard({
             >
               <CopyPlus />
             </Button>
+            </div>
           </div>
         </div>
       </div>

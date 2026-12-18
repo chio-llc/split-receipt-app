@@ -16,7 +16,7 @@ if (!native && "serviceWorker" in navigator) {
 }
 
 if (native) {
-  void StatusBar.setBackgroundColor({ color: "#241c18" }).catch(() => undefined)
+  void StatusBar.setBackgroundColor({ color: "#121212" }).catch(() => undefined)
   void StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined)
 }
 

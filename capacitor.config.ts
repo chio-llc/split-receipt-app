@@ -5,15 +5,15 @@ const config: CapacitorConfig = {
   appName: "Split Receipt",
   webDir: "dist",
   android: {
-    backgroundColor: "#241c18",
+    backgroundColor: "#121212",
   },
   ios: {
-    backgroundColor: "#241c18",
+    backgroundColor: "#121212",
   },
   plugins: {
     StatusBar: {
       style: "DARK",
-      backgroundColor: "#241c18",
+      backgroundColor: "#121212",
     },
     Keyboard: {
       resize: "body",

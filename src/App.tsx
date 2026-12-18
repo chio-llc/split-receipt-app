@@ -94,33 +94,32 @@ function SplitReceiptApp() {
     {
       title: "This tool is free",
       detail: "Free to use. A donation keeps it online.",
-      body: <DonateButton className="bg-[#241c18] text-white hover:bg-[#241c18]/90" />,
+      body: <DonateButton className="bg-[#121212] text-white hover:bg-[#121212]/90" />,
     },
   ]
 
   return (
-    <div className="min-h-svh bg-[oklch(0.93_0.012_80)] text-foreground">
-      <div className="app-column min-h-svh bg-[radial-gradient(900px_420px_at_0%_-10%,oklch(0.93_0.03_70),transparent_55%),radial-gradient(700px_380px_at_100%_0%,oklch(0.94_0.025_40),transparent_50%),oklch(0.965_0.01_85)] shadow-[0_0_0_1px_rgba(36,28,24,0.06)]">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#241c18]/95 text-[#f6f1ea] backdrop-blur">
-        <div className="flex items-center gap-2 px-3 py-3 sm:px-4">
+    <div className="min-h-svh bg-background text-foreground">
+      <header className="sticky top-0 z-30 w-full border-b border-white/10 bg-[#121212] text-white">
+        <div className="app-column flex items-center gap-2 px-3 py-3 sm:px-4">
           <div className="min-w-0 flex-1">
-            <h1 className="truncate font-heading text-xl leading-none tracking-tight sm:text-3xl">Split Receipt</h1>
+            <h1 className="truncate font-heading text-xl leading-none tracking-tight sm:text-2xl">Split Receipt</h1>
           </div>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 text-[#f6f1ea] hover:bg-white/10 hover:text-white"
+            className="size-11 text-white hover:bg-white/10 hover:text-white"
             aria-label="Start over"
             onClick={() => setResetOpen(true)}
           >
             <RotateCcw />
           </Button>
-          <ShareButton className="bg-white text-[#241c18] hover:bg-white/90" />
-          <DonateButton compact className="border border-white/30 bg-transparent text-[#f6f1ea] hover:bg-white/10" />
+          <ShareButton className="bg-white text-[#121212] hover:bg-white/90" />
+          <DonateButton compact className="border border-white/25 bg-transparent text-white hover:bg-white/10" />
         </div>
       </header>
-
+      <div className="app-column">
       <main className="flex flex-col gap-4 px-3 py-4 pb-28 sm:px-4 sm:pb-10">
         <p className="max-w-xl text-sm text-muted-foreground">
           Every step stays open.

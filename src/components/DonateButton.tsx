@@ -73,7 +73,7 @@ export function DonateButton({ className, compact = false }: { className?: strin
           id={menuId}
           role="menu"
           className={cn(
-            "absolute right-0 z-50 w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border bg-white p-1 text-left text-[#241c18] shadow-xl",
+            "absolute right-0 z-50 w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border bg-white p-1 text-left text-[#121212] shadow-xl",
             compact ? "mt-2" : "bottom-full mb-2",
           )}
         >

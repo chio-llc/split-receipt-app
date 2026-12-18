@@ -50,30 +50,30 @@
 }
 
 :root {
-    --background: oklch(0.965 0.01 85);
-    --foreground: oklch(0.24 0.02 50);
-    --card: oklch(0.995 0.004 90);
-    --card-foreground: oklch(0.24 0.02 50);
-    --popover: oklch(0.995 0.004 90);
-    --popover-foreground: oklch(0.24 0.02 50);
-    --primary: oklch(0.27 0.03 45);
-    --primary-foreground: oklch(0.98 0.008 90);
-    --secondary: oklch(0.95 0.012 80);
-    --secondary-foreground: oklch(0.28 0.02 50);
-    --muted: oklch(0.95 0.01 80);
-    --muted-foreground: oklch(0.48 0.02 55);
-    --accent: oklch(0.94 0.02 70);
-    --accent-foreground: oklch(0.28 0.02 50);
+    --background: oklch(0.975 0.004 95);
+    --foreground: oklch(0.2 0.02 280);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.2 0.02 280);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.2 0.02 280);
+    --primary: oklch(0.22 0.02 280);
+    --primary-foreground: oklch(0.99 0 0);
+    --secondary: oklch(0.96 0.004 95);
+    --secondary-foreground: oklch(0.22 0.02 280);
+    --muted: oklch(0.96 0.004 95);
+    --muted-foreground: oklch(0.48 0.02 280);
+    --accent: oklch(0.95 0.03 25);
+    --accent-foreground: oklch(0.4 0.14 30);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.9 0.012 75);
-    --input: oklch(0.9 0.012 75);
-    --ring: oklch(0.27 0.03 45);
+    --border: oklch(0.91 0.006 95);
+    --input: oklch(0.91 0.006 95);
+    --ring: oklch(0.62 0.16 35);
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --radius: 1rem;
+    --radius: 0.8rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.205 0 0);
@@ -137,7 +137,7 @@
     }
   [data-slot="input"] {
     height: 2.75rem;
-    background: oklch(0.995 0.003 90);
+    background: oklch(0.99 0.002 95);
     }
 }
 
@@ -150,7 +150,7 @@
 
 @layer components {
   .panel {
-    @apply rounded-3xl border border-border/80 bg-card shadow-[0_18px_50px_-32px_rgba(62,36,16,0.7)];
+    @apply rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(18,18,18,0.04),0_16px_40px_-28px_rgba(18,18,18,0.45)];
     }
 
   .app-column {

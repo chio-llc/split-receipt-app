@@ -73,7 +73,7 @@ export function ItemMark({
               <h3 className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">Suggested</h3>
               <button
                 type="button"
-                className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#fff7ed] text-2xl ring-2 ring-[#241c18]"
+                className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#fff7ed] text-2xl ring-2 ring-[#121212]"
                 aria-label={`Use suggested ${suggestion}`}
                 onClick={() => {
                   updateItem(item.id, { emoji: null })
