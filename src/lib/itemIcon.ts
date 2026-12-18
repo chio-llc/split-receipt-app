@@ -1,4 +1,4 @@
-import { emojiForKeyword } from "@/lib/emojiCatalog"
+import { emojiForKeyword, registerPreferred } from "@/lib/emojiCatalog"
 import type { ReceiptItem } from "@/types"
 
 const MARKER_COLORS = [
@@ -251,6 +251,8 @@ const PHRASES: { phrase: string; key: string; emoji: string }[] = [
 ].map(([phrase, key, emoji]) => ({ phrase, key, emoji }))
 
 const PHRASE_MATCHES = [...PHRASES].sort((a, b) => b.phrase.length - a.phrase.length || a.phrase.localeCompare(b.phrase))
+
+registerPreferred(PHRASES)
 
 const FALLBACK_EMOJIS = ["🍽️", "🥡", "🧂", "🧀", "🥟", "🍱", "🧆", "🥙", "🍠", "🧄", "🌶️", "🥑", "🍄", "🌽", "🍅", "🥒", "🥕", "🫐", "🍓", "🍑", "🥐", "🥨", "🧇", "🍯", "🥚"]
 

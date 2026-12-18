@@ -4,6 +4,7 @@ type Owner = { emoji: string; primary: string }
 
 const exact = new Map<string, string>()
 const prefixBuckets = new Map<string, string[]>()
+const byLength = new Map<number, { phrase: string; preferred: boolean }[]>()
 
 function keywordPhrase(keyword: string): string {
   return keyword.replaceAll("_", " ").trim()
@@ -39,12 +40,69 @@ function buildCatalog() {
     if (owners.length === 1) exact.set(phrase, owners[0].emoji)
   }
 
-  for (const phrase of exact.keys()) {
-    const bucketKey = phrase.slice(0, 3)
-    const bucket = prefixBuckets.get(bucketKey) ?? []
-    bucket.push(phrase)
-    prefixBuckets.set(bucketKey, bucket)
+  for (const phrase of exact.keys()) rememberPhrase(phrase, false)
+}
+
+function rememberPhrase(phrase: string, preferred: boolean) {
+  const bucketKey = phrase.slice(0, 3)
+  const bucket = prefixBuckets.get(bucketKey) ?? []
+  if (!bucket.includes(phrase)) bucket.push(phrase)
+  prefixBuckets.set(bucketKey, bucket)
+  if (phrase.includes(" ")) return
+  const list = byLength.get(phrase.length) ?? []
+  const existing = list.find((entry) => entry.phrase === phrase)
+  if (existing) {
+    if (preferred) existing.preferred = true
+    return
   }
+  list.push({ phrase, preferred })
+  byLength.set(phrase.length, list)
+}
+
+export function registerPreferred(phrases: { phrase: string; emoji: string }[]) {
+  for (const entry of phrases) {
+    exact.set(entry.phrase, entry.emoji)
+    rememberPhrase(entry.phrase, true)
+  }
+}
+
+function editDistance(left: string, right: string): number {
+  const width = right.length + 1
+  let previous = Array.from({ length: width }, (_, index) => index)
+  let beforePrevious = previous
+  for (let row = 1; row <= left.length; row += 1) {
+    const current = [row]
+    for (let column = 1; column <= right.length; column += 1) {
+      const cost = left[row - 1] === right[column - 1] ? 0 : 1
+      let dist = Math.min(current[column - 1] + 1, previous[column] + 1, previous[column - 1] + cost)
+      if (row > 1 && column > 1 && left[row - 1] === right[column - 2] && left[row - 2] === right[column - 1]) {
+        dist = Math.min(dist, beforePrevious[column - 2] + 1)
+      }
+      current[column] = dist
+    }
+    beforePrevious = previous
+    previous = current
+  }
+  return previous[right.length]
+}
+
+function correctWord(word: string): string | null {
+  if (word.length < 4 || exact.has(word)) return null
+  const maxDist = word.length >= 6 ? 2 : 1
+  let best: { phrase: string; dist: number; preferred: boolean } | null = null
+  for (let length = word.length - maxDist; length <= word.length + maxDist; length += 1) {
+    for (const entry of byLength.get(length) ?? []) {
+      if (entry.phrase[0] !== word[0]) continue
+      const dist = editDistance(word, entry.phrase)
+      if (dist === 0 || dist > maxDist) continue
+      const closer = !best || dist < best.dist
+      const preferredTie = !!best && dist === best.dist && entry.preferred && !best.preferred
+      const shorterTie =
+        !!best && dist === best.dist && entry.preferred === best.preferred && entry.phrase.length < best.phrase.length
+      if (closer || preferredTie || shorterTie) best = { phrase: entry.phrase, dist, preferred: entry.preferred }
+    }
+  }
+  return best?.phrase ?? null
 }
 
 buildCatalog()
@@ -60,7 +118,7 @@ function shortestPrefix(token: string): string | null {
   return best ? (exact.get(best) ?? null) : null
 }
 
-export function emojiForKeyword(normalized: string): string | null {
+function lookup(normalized: string): string | null {
   const words = normalized.split(" ").filter(Boolean)
   if (words.length === 0) return null
   const last = words[words.length - 1]
@@ -76,4 +134,14 @@ export function emojiForKeyword(normalized: string): string | null {
     }
   }
   return null
+}
+
+export function emojiForKeyword(normalized: string): string | null {
+  const direct = lookup(normalized)
+  if (direct) return direct
+  const words = normalized.split(" ").filter(Boolean)
+  const fixed = correctWord(words[words.length - 1] ?? "")
+  if (!fixed) return null
+  words[words.length - 1] = fixed
+  return lookup(words.join(" "))
 }
