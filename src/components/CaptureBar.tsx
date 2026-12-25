@@ -68,7 +68,7 @@ export function CaptureBar() {
         </Button>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        The photo stays on this phone.
+        The photo stays on this phone. The table and other background are left out.
       </p>
       {message && <p className="mt-2 text-sm text-muted-foreground">{message}</p>}
     </section>

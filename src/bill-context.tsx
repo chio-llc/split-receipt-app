@@ -259,10 +259,10 @@ export function BillProvider({ children }: { children: ReactNode }) {
         setStatus("reading")
         setMessage(null)
         try {
-          const text = await readReceiptImage(file)
-          setPreviewUrl(URL.createObjectURL(file))
-          setPasteText(text)
-          applyText(text)
+          const read = await readReceiptImage(file)
+          setPreviewUrl(URL.createObjectURL(read.preview))
+          setPasteText(read.text)
+          applyText(read.text)
         } catch {
           setPasteOpen(true)
           setMessage("Couldn't read that photo. Paste the receipt text instead.")

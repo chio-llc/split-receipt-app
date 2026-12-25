@@ -4,7 +4,7 @@ Split an itemized receipt across people. Photograph the check or paste the lines
 
 Tax and tip follow each person's share of the item prices. A shared line is divided evenly, and leftover cents are assigned so the parts still add up to the receipt.
 
-Nothing is uploaded. The check stays in this browser. Reading a photo uses [Tesseract.js](https://github.com/naptha/tesseract.js) and needs a network connection the first time it downloads the English recognition data. Pasting the receipt text works without that.
+Nothing is uploaded. The check stays in this browser. Reading a photo uses [Tesseract.js](https://github.com/naptha/tesseract.js) and needs a network connection the first time it downloads the English recognition data. Before that reading, the photo is cropped to the receipt paper so the table and other background are left out. Pasting the receipt text works without that.
 
 ## Version
 
