@@ -28,8 +28,9 @@ export function DeleteItemButton({ item }: { item: ReceiptItem }) {
     <>
       <Button
         type="button"
-        size="icon-sm"
-        variant="ghost"
+        size="icon"
+        variant="destructive"
+        className="ml-1 text-red-700"
         aria-label={`Delete ${label}`}
         onPointerDown={keepControl}
         onClick={() => setOpen(true)}
