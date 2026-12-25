@@ -1,7 +1,8 @@
-import { ChevronDown, ChevronUp, CopyPlus, Plus, Trash2 } from "lucide-react"
+import { ChevronDown, ChevronUp, CopyPlus, Plus } from "lucide-react"
 import { useState } from "react"
 
 import { useBillState } from "@/bill-context"
+import { DeleteItemButton } from "@/components/DeleteItemButton"
 import { ItemMark } from "@/components/ItemMark"
 import { MoneyField } from "@/components/MoneyField"
 import { PersonChips } from "@/components/PeopleBar"
@@ -11,7 +12,7 @@ import { Input } from "@/components/ui/input"
 import { formatMoney } from "@/lib/money"
 
 export function ListView() {
-  const { bill, updateItem, removeItem, toggleAssignee, splitEvenly, duplicateItem, moveItem, addItem } = useBillState()
+  const { bill, updateItem, toggleAssignee, splitEvenly, duplicateItem, moveItem, addItem } = useBillState()
   const [itemized, setItemized] = useState(true)
 
   return (
@@ -77,15 +78,7 @@ export function ListView() {
               >
                 <CopyPlus />
               </Button>
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                aria-label={`Remove ${item.name}`}
-                onClick={() => removeItem(item.id)}
-              >
-                <Trash2 />
-              </Button>
+              <DeleteItemButton item={item} />
             </div>
             <PersonChips
               assignees={item.assignees}

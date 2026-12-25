@@ -11,9 +11,10 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core"
 import { ChevronDown, ChevronUp, CopyPlus, GripVertical, Plus } from "lucide-react"
-import { useState, type PointerEvent, type ReactNode } from "react"
+import { useState, type MouseEvent, type PointerEvent, type ReactNode } from "react"
 
 import { useBillState } from "@/bill-context"
+import { DeleteItemButton } from "@/components/DeleteItemButton"
 import { ItemMark } from "@/components/ItemMark"
 import { MoneyField } from "@/components/MoneyField"
 import { PersonChips } from "@/components/PeopleBar"
@@ -33,6 +34,10 @@ function keepControl(event: PointerEvent) {
   event.stopPropagation()
 }
 
+function startedOnControl(target: EventTarget | null) {
+  return target instanceof Element && Boolean(target.closest("button, input, textarea, a"))
+}
+
 function DragCard({
   item,
   columnId,
@@ -45,6 +50,17 @@ function DragCard({
   const { splitEvenly, toggleAssignee, duplicateItem, moveItem, updateItem, bill } = useBillState()
   const dragId = `${item.id}::${columnId}`
   const { listeners, setNodeRef, isDragging } = useDraggable({ id: dragId })
+  const dragListeners = {
+    ...listeners,
+    onMouseDown: (event: MouseEvent) => {
+      if (startedOnControl(event.target)) return
+      listeners?.onMouseDown?.(event)
+    },
+    onPointerDown: (event: PointerEvent) => {
+      if (startedOnControl(event.target)) return
+      listeners?.onPointerDown?.(event)
+    },
+  }
   const shared = item.assignees.length > 1
   const needsPerson = columnId === "pool"
   const columnItems =
@@ -63,7 +79,7 @@ function DragCard({
         isDragging && "opacity-40",
       )}
       aria-label={`Drag ${item.name} from anywhere on the card`}
-      {...listeners}
+      {...dragListeners}
     >
       <div
         className={cn(
@@ -125,6 +141,7 @@ function DragCard({
             >
               <CopyPlus />
             </Button>
+            <DeleteItemButton item={item} />
             </div>
           </div>
         </div>
