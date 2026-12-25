@@ -46,16 +46,16 @@ function classify(name: string): LineKind {
     .trim()
 
   if (!normalized) return "item"
-  if (
-    /^(?:grand\s+)?total$/.test(normalized) ||
-    /^(?:amount|balance|total)(?: due)?$/.test(normalized)
-  ) {
-    return "total"
-  }
-  if (isSubtotalName(normalized)) return "subtotal"
+  if (isSubtotalName(normalized) || /\bsubtotal\b/.test(normalized)) return "subtotal"
   if (/\btax\b/.test(normalized) || ["vat", "gst", "hst"].includes(normalized)) return "tax"
   if (/\btip\b/.test(normalized) || normalized === "gratuity" || normalized === "service charge") {
     return "tip"
+  }
+  if (/\btotal\b/.test(normalized) || /^(?:amount|balance)(?: due)?$/.test(normalized) || /\bamount\b/.test(normalized)) {
+    return "total"
+  }
+  if (/\b(mastercard|visa|amex|authorization|approval|transaction|application|merchant|reader|payment)\b/.test(normalized)) {
+    return "ignore"
   }
   if (
     /^(?:cash|change|payment|visa|mastercard|amex|american express|discover|debit|credit|card|tender|approval|auth|balance|thank you|server|cashier|table|guest|check|order|phone|tel|date|time|qty|item|description|price)$/.test(
@@ -90,11 +90,65 @@ function isSubtotalName(normalized: string): boolean {
 function priceOnly(line: string): boolean {
   const hits = moneyHits(line)
   if (hits.length === 0) return false
-  return cleanName(line.slice(0, hits[hits.length - 1].index)) === ""
+  const name = cleanName(line.slice(0, hits[hits.length - 1].index))
+  return name === "" || name.length <= 2 || /^[^A-Za-z0-9]+$/.test(name)
+}
+
+function tidyModifier(name: string): string {
+  const first = name.split(" ")[0] ?? ""
+  if (/^(rice|deboned|together)$/i.test(first)) return first[0].toUpperCase() + first.slice(1).toLowerCase()
+  return name
+}
+
+function tidyItemName(name: string): string {
+  const parts = name.split(" ").filter(Boolean)
+  while (parts.length > 1) {
+    const head = parts[0]
+    if (/^\d{1,2}$/.test(head) || /^[A-Za-z][A-Za-z'-]+$/.test(head)) break
+    parts.shift()
+  }
+  return parts
+    .join(" ")
+    .replace(/^[^A-Za-z0-9]+/, "")
+    .replace(/[^A-Za-z0-9)'.,-]+$/g, "")
+    .trim()
+}
+
+function repairBrokenLines(lines: string[]): string[] {
+  const repaired: string[] = []
+  for (const line of lines) {
+    const hits = moneyHits(line)
+    const previous = repaired[repaired.length - 1]
+    if (hits.length > 0 && previous && moneyHits(previous).length === 0 && leadingQuantity(previous) && !priceOnly(line)) {
+      const hit = hits[hits.length - 1]
+      const name = cleanName(line.slice(0, hit.index))
+      repaired[repaired.length - 1] = `${previous} ${line.slice(hit.index)}`
+      if (name) repaired.push(name)
+      continue
+    }
+    if (hits.length > 0 && previous && moneyHits(previous).length === 0 && previous.length > 12) {
+      const name = cleanName(line.slice(0, hits[hits.length - 1].index))
+      if (name.length > 0 && name.length <= 2) {
+        repaired[repaired.length - 1] = `${previous} ${line}`
+        continue
+      }
+    }
+    repaired.push(line)
+  }
+  return repaired
 }
 
 function normalizeMoneyText(text: string): string {
   return text.replace(/(?<![\d.])(\d+),(\d{2})(?!\d)/g, "$1.$2")
+}
+
+function noisyLine(line: string): boolean {
+  if (moneyHits(line).length > 0) return false
+  const compact = line.replace(/\s/g, "")
+  if (!compact) return true
+  const useful = compact.replace(/[^A-Za-z0-9$]/g, "").length
+  if (!/[A-Za-z]/.test(compact)) return true
+  return useful / compact.length < 0.45
 }
 
 function leadingQuantity(line: string): boolean {
@@ -180,12 +234,13 @@ function attachModifiers(lines: string[]): string[] {
       previousHit &&
       moneyHits(line).length === 0 &&
       classify(previousName) === "item" &&
-      classify(cleanName(line)) === "item" &&
+      classify(tidyItemName(cleanName(line))) === "item" &&
+      !/\b(input type|mastercard|authorization|approval|transaction|application|payment|device|reader|amount)\b/i.test(line) &&
       !/\d{1,2}[./-]\d{1,2}[./-]\d{2,4}/.test(line) &&
       !/^\d{1,2}:\d{2}/.test(line)
     ) {
       const priceText = previous.slice(previousHit.index)
-      attached[attached.length - 1] = `${previousName} · ${cleanName(line)} ${priceText}`
+      attached[attached.length - 1] = `${previousName} · ${tidyModifier(cleanName(line))} ${priceText}`
       continue
     }
     attached.push(line)
@@ -197,7 +252,7 @@ function headerPlace(lines: string[]): string | null {
   for (const line of lines) {
     if (moneyHits(line).length > 0) break
     const name = cleanName(line)
-    if (!name || name.length > 48 || /^\d+$/.test(name)) continue
+    if (!name || name.length > 48 || /^\d+$/.test(name) || !/[A-Za-z]{4,}/.test(name)) continue
     if (classify(name) !== "item") continue
     return name
   }
@@ -207,10 +262,12 @@ function headerPlace(lines: string[]): string | null {
 export function parseReceipt(text: string): ParsedReceipt {
   const lines = attachModifiers(
     pairColumns(
-      normalizeMoneyText(text)
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean),
+      repairBrokenLines(
+        normalizeMoneyText(text)
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line && !noisyLine(line)),
+      ),
     ),
   )
   const place = headerPlace(lines)
@@ -224,7 +281,7 @@ export function parseReceipt(text: string): ParsedReceipt {
     const hits = moneyHits(line)
     if (hits.length === 0) continue
     const hit = hits[hits.length - 1]
-    const name = cleanName(line.slice(0, hit.index))
+    const name = tidyItemName(cleanName(line.slice(0, hit.index)))
     const kind = classify(name)
 
     if (kind === "ignore") continue
@@ -233,7 +290,10 @@ export function parseReceipt(text: string): ParsedReceipt {
       continue
     }
     if (kind === "tip" && hit.cents > 0) {
-      tipCents = (tipCents ?? 0) + hit.cents
+      const tipWords = name.toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim()
+      if (tipWords === "tip" || tipWords === "gratuity" || tipWords === "service charge") {
+        tipCents = (tipCents ?? 0) + hit.cents
+      }
       continue
     }
     if (kind === "subtotal" && hit.cents > 0) {

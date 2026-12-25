@@ -280,12 +280,87 @@ function textCrop(analysis: Analysis, width: number, height: number): CropRect |
   return crop
 }
 
+function paperLike(analysis: Analysis, x: number, y: number): boolean {
+  const index = y * analysis.width + x
+  if (analysis.lum[index] < 148 || analysis.sat[index] > 0.3) return false
+  const right = x + 1 < analysis.width ? Math.abs(analysis.lum[index] - analysis.lum[index + 1]) : 0
+  const down = y + 1 < analysis.height ? Math.abs(analysis.lum[index] - analysis.lum[index + analysis.width]) : 0
+  return right + down < 28
+}
+
+function longestRun(flags: boolean[]): { start: number; end: number } | null {
+  let best: { start: number; end: number } | null = null
+  let start = -1
+  for (let index = 0; index <= flags.length; index += 1) {
+    if (index < flags.length && flags[index]) {
+      if (start < 0) start = index
+      continue
+    }
+    if (start >= 0) {
+      if (!best || index - start > best.end - best.start) best = { start, end: index - 1 }
+      start = -1
+    }
+  }
+  return best
+}
+
+function trimToPaper(crop: CropRect, analysis: Analysis, width: number, height: number): CropRect {
+  const left = Math.max(0, Math.floor((crop.x / width) * analysis.width))
+  const top = Math.max(0, Math.floor((crop.y / height) * analysis.height))
+  const right = Math.min(analysis.width - 1, Math.ceil(((crop.x + crop.width) / width) * analysis.width) - 1)
+  const bottom = Math.min(analysis.height - 1, Math.ceil(((crop.y + crop.height) / height) * analysis.height) - 1)
+
+  const columns: boolean[] = []
+  for (let x = left; x <= right; x += 1) {
+    let paper = 0
+    let total = 0
+    for (let y = top; y <= bottom; y += 1) {
+      total += 1
+      if (paperLike(analysis, x, y)) paper += 1
+    }
+    columns.push(total > 0 && paper / total >= 0.42)
+  }
+  const rows: boolean[] = []
+  for (let y = top; y <= bottom; y += 1) {
+    let paper = 0
+    let total = 0
+    for (let x = left; x <= right; x += 1) {
+      total += 1
+      if (paperLike(analysis, x, y)) paper += 1
+    }
+    rows.push(total > 0 && paper / total >= 0.42)
+  }
+
+  const columnRun = longestRun(columns)
+  if (!columnRun || columnRun.end - columnRun.start < 8) return crop
+
+  let rowStart = 0
+  let rowEnd = rows.length - 1
+  while (rowStart < rowEnd && !rows[rowStart]) rowStart += 1
+  while (rowEnd > rowStart && !rows[rowEnd]) rowEnd -= 1
+
+  const inset = Math.max(1, Math.round((columnRun.end - columnRun.start) * 0.015))
+  return mapBox(
+    {
+      minX: left + columnRun.start + inset,
+      minY: top + rowStart,
+      maxX: left + columnRun.end - inset,
+      maxY: top + rowEnd,
+    },
+    analysis,
+    width,
+    height,
+  )
+}
+
 export function findReceiptCrop(data: Uint8ClampedArray, width: number, height: number): CropRect | null {
   if (width < 48 || height < 48 || data.length < width * height * 4) return null
   const analysis = analyze(data, width, height)
   const paper = paperCrop(analysis, width, height)
-  if (paper && paper !== "full") return paper
-  return textCrop(analysis, width, height)
+  const found = paper && paper !== "full" ? paper : textCrop(analysis, width, height)
+  if (!found) return null
+  const trimmed = trimToPaper(found, analysis, width, height)
+  return coversMost(trimmed, width, height) ? found : trimmed
 }
 
 function enhanceReceipt(context: CanvasRenderingContext2D, width: number, height: number) {

@@ -21,16 +21,16 @@ async function recognize(image: Blob): Promise<string> {
   const { createWorker, PSM } = await import("tesseract.js")
   const worker = await createWorker("eng")
   try {
+    await worker.setParameters({ tessedit_pageseg_mode: PSM.AUTO })
+    const automatic = await worker.recognize(image)
+    const parsed = parseReceipt(automatic.data.text)
+    const itemSum = parsed.items.reduce((sum, item) => sum + item.priceCents, 0)
+    if (parsed.items.length > 0 && parsed.subtotalCents != null && itemSum === parsed.subtotalCents) {
+      return automatic.data.text
+    }
     await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK })
     const block = await worker.recognize(image)
-    const parsed = parseReceipt(block.data.text)
-    const itemSum = parsed.items.reduce((sum, item) => sum + item.priceCents, 0)
-    if (parsed.items.length > 0 && (parsed.subtotalCents == null || itemSum === parsed.subtotalCents)) {
-      return block.data.text
-    }
-    await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_COLUMN })
-    const column = await worker.recognize(image)
-    return readScore(column.data.text) > readScore(block.data.text) ? column.data.text : block.data.text
+    return readScore(block.data.text) > readScore(automatic.data.text) ? block.data.text : automatic.data.text
   } finally {
     await worker.terminate()
   }
@@ -45,9 +45,13 @@ export async function readReceiptImage(file: File): Promise<ReceiptRead> {
   }
 
   const text = await recognize(prepared.image)
-  if (prepared.cropped && readScore(text) < 40) {
+  const croppedScore = readScore(text)
+  const cropped = parseReceipt(text)
+  const croppedSum = cropped.items.reduce((sum, item) => sum + item.priceCents, 0)
+  const croppedBalanced = cropped.subtotalCents != null && croppedSum === cropped.subtotalCents
+  if (prepared.cropped && !croppedBalanced) {
     const fullText = await recognize(file)
-    if (readScore(fullText) > readScore(text)) return { text: fullText, preview: file }
+    if (readScore(fullText) > croppedScore) return { text: fullText, preview: file }
   }
 
   return { text, preview: prepared.image }
