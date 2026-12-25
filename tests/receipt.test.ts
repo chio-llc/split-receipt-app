@@ -54,6 +54,42 @@ Subtotal 10.00
     assert.equal(parsed.subtotalCents, 1000)
   })
 
+  it("keeps a subtotal out of the items when the price is on the next line", () => {
+    const parsed = parseReceipt(`Burger
+14.00
+Fries
+4.50
+Subtotal
+18.50
+Tax
+1.48
+Total
+19.98
+`)
+    assert.deepEqual(
+      parsed.items.map((item) => item.name),
+      ["Burger", "Fries"],
+    )
+    assert.equal(parsed.subtotalCents, 1850)
+    assert.equal(parsed.taxCents, 148)
+    assert.equal(parsed.totalCents, 1998)
+  })
+
+  it("does not add a subtotal amount line as an item", () => {
+    const parsed = parseReceipt(`Burger 14.00
+Fries 4.50
+Subtotal Amount 18.50
+Sales Tax 1.48
+Total Due 19.98
+`)
+    assert.deepEqual(
+      parsed.items.map((item) => item.name),
+      ["Burger", "Fries"],
+    )
+    assert.equal(parsed.subtotalCents, 1850)
+    assert.equal(parsed.taxCents, 148)
+  })
+
   it("leaves tax and tip at zero when the receipt does not list them", () => {
     const parsed = parseReceipt(`Burger 14.00
 Fries 4.50

@@ -32,6 +32,7 @@ function cleanName(raw: string): string {
     .replace(/[.\s·•\-–—_:]+$/g, "")
     .replace(/^\d+\s*[x×]\s+/i, "")
     .replace(/^[-*•·]+\s*/, "")
+    .replace(/^\d{1,2}\s+(?!(?:oz|lb|lbs|ct|pk|pack|pc|pcs)\b)/i, "")
     .trim()
 }
 
@@ -49,7 +50,7 @@ function classify(name: string): LineKind {
   if (/^(?:grand\s+)?total$/.test(normalized) || /^(?:amount|balance|total) due$/.test(normalized)) {
     return "total"
   }
-  if (normalized === "subtotal" || normalized === "sub total") return "subtotal"
+  if (isSubtotalName(normalized)) return "subtotal"
   if (/\btax\b/.test(normalized) || ["vat", "gst", "hst"].includes(normalized)) return "tax"
   if (/\btip\b/.test(normalized) || normalized === "gratuity" || normalized === "service charge") {
     return "tip"
@@ -64,6 +65,45 @@ function classify(name: string): LineKind {
   return "item"
 }
 
+function editDistance(left: string, right: string): number {
+  const rows = left.length + 1
+  const cols = right.length + 1
+  const grid = Array.from({ length: rows }, () => Array<number>(cols).fill(0))
+  for (let row = 0; row < rows; row += 1) grid[row][0] = row
+  for (let col = 0; col < cols; col += 1) grid[0][col] = col
+  for (let row = 1; row < rows; row += 1) {
+    for (let col = 1; col < cols; col += 1) {
+      const cost = left[row - 1] === right[col - 1] ? 0 : 1
+      grid[row][col] = Math.min(grid[row - 1][col] + 1, grid[row][col - 1] + 1, grid[row - 1][col - 1] + cost)
+    }
+  }
+  return grid[left.length][right.length]
+}
+
+function isSubtotalName(normalized: string): boolean {
+  if (/\bsub\s*total\b/.test(normalized) || /\bsub\s*ttl\b/.test(normalized)) return true
+  return normalized.split(" ").some((word) => word.length >= 6 && editDistance(word, "subtotal") <= 2)
+}
+
+function priceOnly(line: string): boolean {
+  const hits = moneyHits(line)
+  if (hits.length === 0) return false
+  return cleanName(line.slice(0, hits[hits.length - 1].index)) === ""
+}
+
+function joinSplitLines(lines: string[]): string[] {
+  const joined: string[] = []
+  for (const line of lines) {
+    const previous = joined[joined.length - 1]
+    if (priceOnly(line) && previous && moneyHits(previous).length === 0) {
+      joined[joined.length - 1] = `${previous} ${line}`
+      continue
+    }
+    joined.push(line)
+  }
+  return joined
+}
+
 function headerPlace(lines: string[]): string | null {
   for (const line of lines) {
     if (moneyHits(line).length > 0) break
@@ -76,7 +116,7 @@ function headerPlace(lines: string[]): string | null {
 }
 
 export function parseReceipt(text: string): ParsedReceipt {
-  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+  const lines = joinSplitLines(text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))
   const place = headerPlace(lines)
   const items: ParsedReceipt["items"] = []
   let taxCents: number | null = null
@@ -108,8 +148,8 @@ export function parseReceipt(text: string): ParsedReceipt {
       totalCents = hit.cents
       continue
     }
-    if (kind === "item" && hit.cents !== 0) {
-      items.push({ name: name || "Item", priceCents: hit.cents })
+    if (kind === "item" && hit.cents !== 0 && name) {
+      items.push({ name, priceCents: hit.cents })
     }
   }
 
