@@ -32,7 +32,6 @@ function cleanName(raw: string): string {
     .replace(/[.\s·•\-–—_:]+$/g, "")
     .replace(/^\d+\s*[x×]\s+/i, "")
     .replace(/^[-*•·]+\s*/, "")
-    .replace(/^\d{1,2}\s+(?!(?:oz|lb|lbs|ct|pk|pack|pc|pcs)\b)/i, "")
     .trim()
 }
 
@@ -47,7 +46,10 @@ function classify(name: string): LineKind {
     .trim()
 
   if (!normalized) return "item"
-  if (/^(?:grand\s+)?total$/.test(normalized) || /^(?:amount|balance|total) due$/.test(normalized)) {
+  if (
+    /^(?:grand\s+)?total$/.test(normalized) ||
+    /^(?:amount|balance|total)(?: due)?$/.test(normalized)
+  ) {
     return "total"
   }
   if (isSubtotalName(normalized)) return "subtotal"
@@ -56,7 +58,7 @@ function classify(name: string): LineKind {
     return "tip"
   }
   if (
-    /^(?:cash|change|payment|visa|mastercard|amex|american express|discover|debit|credit|card|tender|approval|auth|balance|thank you|server|cashier|table|guest|check|order|phone|tel|date|time|qty|item|description|price|amount)$/.test(
+    /^(?:cash|change|payment|visa|mastercard|amex|american express|discover|debit|credit|card|tender|approval|auth|balance|thank you|server|cashier|table|guest|check|order|phone|tel|date|time|qty|item|description|price)$/.test(
       normalized,
     )
   ) {
@@ -91,17 +93,104 @@ function priceOnly(line: string): boolean {
   return cleanName(line.slice(0, hits[hits.length - 1].index)) === ""
 }
 
-function joinSplitLines(lines: string[]): string[] {
-  const joined: string[] = []
-  for (const line of lines) {
-    const previous = joined[joined.length - 1]
-    if (priceOnly(line) && previous && moneyHits(previous).length === 0) {
-      joined[joined.length - 1] = `${previous} ${line}`
+function normalizeMoneyText(text: string): string {
+  return text.replace(/(?<![\d.])(\d+),(\d{2})(?!\d)/g, "$1.$2")
+}
+
+function leadingQuantity(line: string): boolean {
+  return /^\d{1,2}(?:\s*[x×])?\s+\S/i.test(line.trim())
+}
+
+function shortModifier(line: string): boolean {
+  const name = cleanName(line)
+  return !leadingQuantity(line) && name.length > 0 && name.length <= 16 && name.split(" ").length <= 2
+}
+
+function zipBlock(textLines: string[], prices: string[]): string[] {
+  const labelsOnly = textLines.every((line) => classify(cleanName(line)) !== "item")
+  if (labelsOnly && textLines.length === prices.length) {
+    return textLines.map((line, index) => `${line} ${prices[index]}`)
+  }
+
+  const quantityIndexes = textLines.flatMap((line, index) => (leadingQuantity(line) ? [index] : []))
+  const itemIndexes = textLines.flatMap((line, index) =>
+    classify(cleanName(line)) === "item" ? [index] : [],
+  )
+  const dishIndexes = itemIndexes.filter((index) => !shortModifier(textLines[index]))
+
+  const chosen =
+    quantityIndexes.length === prices.length && quantityIndexes.length > 0
+      ? quantityIndexes
+      : itemIndexes.length === prices.length
+        ? itemIndexes
+        : dishIndexes.length === prices.length
+          ? dishIndexes
+          : null
+
+  if (chosen) {
+    return textLines.map((line, index) => {
+      const priceIndex = chosen.indexOf(index)
+      return priceIndex >= 0 ? `${line} ${prices[priceIndex]}` : line
+    })
+  }
+
+  if (prices.length === 1) {
+    const lastItem = [...itemIndexes].reverse().find((index) => !shortModifier(textLines[index])) ?? itemIndexes.at(-1)
+    if (lastItem != null) {
+      return textLines.map((line, index) => (index === lastItem ? `${line} ${prices[0]}` : line))
+    }
+  }
+
+  return [...textLines, ...prices]
+}
+
+function pairColumns(lines: string[]): string[] {
+  const paired: string[] = []
+  let index = 0
+  while (index < lines.length) {
+    if (moneyHits(lines[index]).length > 0) {
+      paired.push(lines[index])
+      index += 1
       continue
     }
-    joined.push(line)
+
+    const textLines: string[] = []
+    while (index < lines.length && moneyHits(lines[index]).length === 0) {
+      textLines.push(lines[index])
+      index += 1
+    }
+    const prices: string[] = []
+    while (index < lines.length && priceOnly(lines[index])) {
+      prices.push(lines[index])
+      index += 1
+    }
+    paired.push(...(prices.length > 0 ? zipBlock(textLines, prices) : textLines))
   }
-  return joined
+  return paired
+}
+
+function attachModifiers(lines: string[]): string[] {
+  const attached: string[] = []
+  for (const line of lines) {
+    const previous = attached[attached.length - 1]
+    const previousHit = previous ? moneyHits(previous).at(-1) : undefined
+    const previousName = previous && previousHit ? cleanName(previous.slice(0, previousHit.index)) : ""
+    if (
+      previous &&
+      previousHit &&
+      moneyHits(line).length === 0 &&
+      classify(previousName) === "item" &&
+      classify(cleanName(line)) === "item" &&
+      !/\d{1,2}[./-]\d{1,2}[./-]\d{2,4}/.test(line) &&
+      !/^\d{1,2}:\d{2}/.test(line)
+    ) {
+      const priceText = previous.slice(previousHit.index)
+      attached[attached.length - 1] = `${previousName} · ${cleanName(line)} ${priceText}`
+      continue
+    }
+    attached.push(line)
+  }
+  return attached
 }
 
 function headerPlace(lines: string[]): string | null {
@@ -116,7 +205,14 @@ function headerPlace(lines: string[]): string | null {
 }
 
 export function parseReceipt(text: string): ParsedReceipt {
-  const lines = joinSplitLines(text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))
+  const lines = attachModifiers(
+    pairColumns(
+      normalizeMoneyText(text)
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean),
+    ),
+  )
   const place = headerPlace(lines)
   const items: ParsedReceipt["items"] = []
   let taxCents: number | null = null

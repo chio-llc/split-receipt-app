@@ -107,6 +107,59 @@ Total 18.50
     })
   })
 
+  it("reads a receipt when names and prices are in separate columns", () => {
+    const parsed = parseReceipt(`2 Annam Ceviche
+2 Large Grilled Branzino
+Rice
+Deboned
+2 Grilled Cornish Hen- Whole
+Rice
+3 Ora King Salmon Clay Pot
+Rice
+1 Shiitake Mushroom Clay Pot
+Rice
+Together
+8 Vietnamese Herbal Tea
+$36.00
+$150.00
+$72.00
+$120.00
+$26.00
+$40,00
+Subtotal
+$444.00
+Tax
+$36.63
+total
+$480.63
+Amount
+$480,63
++ Tip:
+86.00
+= Total:
+566.63
+`)
+    assert.deepEqual(
+      parsed.items.map((item) => [item.name, item.priceCents]),
+      [
+        ["2 Annam Ceviche", 3600],
+        ["2 Large Grilled Branzino · Rice · Deboned", 15000],
+        ["2 Grilled Cornish Hen- Whole · Rice", 7200],
+        ["3 Ora King Salmon Clay Pot · Rice", 12000],
+        ["1 Shiitake Mushroom Clay Pot · Rice · Together", 2600],
+        ["8 Vietnamese Herbal Tea", 4000],
+      ],
+    )
+    assert.equal(parsed.subtotalCents, 44400)
+    assert.equal(parsed.taxCents, 3663)
+    assert.equal(parsed.tipCents, 8600)
+    assert.equal(parsed.totalCents, 56663)
+    assert.equal(
+      parsed.items.reduce((sum, item) => sum + item.priceCents, 0),
+      44400,
+    )
+  })
+
   it("expands short names from the restaurant and the other lines", () => {
     const coffee = parseReceipt(`Joe's Coffee
 Lat 4.50
